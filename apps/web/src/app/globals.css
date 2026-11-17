@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+/*
+  Design tokens from docs/04-DESIGN-SYSTEM.md. Dark is the default theme.
+  Use these variables through Tailwind classes (bg-bg, text-ink, ...), never hardcode hex in components.
+  TODO: verify WCAG AA contrast for every text/background pair.
+*/
+
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --surface: #141414;
+  --surface-2: #1d1d1d;
+  --border: #2a2a2a;
+  --ink: #f5f5f5;
+  --ink-muted: #9c9c9c;
+  --primary: #c8f31d;
+  --primary-ink: #0a0a0a;
+  --focus: #7db2f0;
+
+  --card-peach: #3a2418;
+  --card-yellow: #3a3418;
+  --card-lilac: #2b2340;
+  --card-mint: #1f3a24;
+  --card-sky: #1b2f40;
+
+  --income: #5bc48b;
+  --expense: #f07a70;
+  --transfer: #7fb3e0;
+  --owed-pending: #e5a94c;
+  --owed-settled: #8fb59a;
+
+  --place-wishlist: #a797e6;
+  --place-visited: #5bc48b;
+  --place-revisit: #e8a85a;
+  --place-blacklist: #a0a0a0;
+
+  --party-abid: #7db2f0;
+  --party-x: #e98cab;
+  --party-shared: #a3c77f;
+
+  --warn: #e5a94c;
+  --error: #f07a70;
+  --success: #5bc48b;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f2ef;
+  --surface: #ffffff;
+  --surface-2: #eceae6;
+  --border: #e0ddd7;
+  --ink: #1a1a1a;
+  --ink-muted: #5e5b56;
+  --primary: #ee7a14;
+  --primary-ink: #1a1a1a;
+  --focus: #1d5fa8;
+
+  --card-peach: #f9b27c;
+  --card-yellow: #f7dd72;
+  --card-lilac: #d9c4f5;
+  --card-mint: #bfebb0;
+  --card-sky: #bbddf7;
+
+  --income: #1f7a4d;
+  --expense: #b3261e;
+  --transfer: #2f6690;
+  --owed-pending: #b26a00;
+  --owed-settled: #5b7f66;
+
+  --place-wishlist: #6d5bb5;
+  --place-visited: #1f7a4d;
+  --place-revisit: #c27a1a;
+  --place-blacklist: #6b6b6b;
+
+  --party-abid: #2f6fb0;
+  --party-x: #b8466d;
+  --party-shared: #5e8040;
+
+  --warn: #b26a00;
+  --error: #b3261e;
+  --success: #1f7a4d;
+}
+
+/* "Ikuti sistem": same light values when the OS prefers light. */
+@media (prefers-color-scheme: light) {
+  :root[data-theme="system"] {
+    color-scheme: light;
+    --bg: #f3f2ef;
+    --surface: #ffffff;
+    --surface-2: #eceae6;
+    --border: #e0ddd7;
+    --ink: #1a1a1a;
+    --ink-muted: #5e5b56;
+    --primary: #ee7a14;
+    --primary-ink: #1a1a1a;
+    --focus: #1d5fa8;
+
+    --card-peach: #f9b27c;
+    --card-yellow: #f7dd72;
+    --card-lilac: #d9c4f5;
+    --card-mint: #bfebb0;
+    --card-sky: #bbddf7;
+
+    --income: #1f7a4d;
+    --expense: #b3261e;
+    --transfer: #2f6690;
+    --owed-pending: #b26a00;
+    --owed-settled: #5b7f66;
+
+    --place-wishlist: #6d5bb5;
+    --place-visited: #1f7a4d;
+    --place-revisit: #c27a1a;
+    --place-blacklist: #6b6b6b;
+
+    --party-abid: #2f6fb0;
+    --party-x: #b8466d;
+    --party-shared: #5e8040;
+
+    --warn: #b26a00;
+    --error: #b3261e;
+    --success: #1f7a4d;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-focus: var(--focus);
+  --color-card-peach: var(--card-peach);
+  --color-card-yellow: var(--card-yellow);
+  --color-card-lilac: var(--card-lilac);
+  --color-card-mint: var(--card-mint);
+  --color-card-sky: var(--card-sky);
+  --color-income: var(--income);
+  --color-expense: var(--expense);
+  --color-transfer: var(--transfer);
+  --color-owed-pending: var(--owed-pending);
+  --color-owed-settled: var(--owed-settled);
+  --color-place-wishlist: var(--place-wishlist);
+  --color-place-visited: var(--place-visited);
+  --color-place-revisit: var(--place-revisit);
+  --color-place-blacklist: var(--place-blacklist);
+  --color-party-abid: var(--party-abid);
+  --color-party-x: var(--party-x);
+  --color-party-shared: var(--party-shared);
+  --color-warn: var(--warn);
+  --color-error: var(--error);
+  --color-success: var(--success);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

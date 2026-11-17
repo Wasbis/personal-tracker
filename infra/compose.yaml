@@ -1,0 +1,38 @@
+# Jejak local stack. Run from repo root: docker compose -f infra/compose.yaml --env-file .env up -d --build
+# Memory limits follow docs/03-ARCHITECTURE.md (server: i5-7500, 7.6 GB RAM, CPU only).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-jejak}
+      POSTGRES_USER: ${POSTGRES_USER:-jejak}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      TZ: Asia/Jakarta
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jejak} -d ${POSTGRES_DB:-jejak}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: ../apps/web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-jejak}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-jejak}
+      TZ: Asia/Jakarta
+    ports:
+      - "3000:3000"
+    mem_limit: 768m
+
+volumes:
+  db_data:

@@ -1,0 +1,57 @@
+"use server";
+
+import { eq } from "drizzle-orm";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { verifyAgainstDummy, verifyPassword } from "@/lib/auth/password";
+import { loginLimiter } from "@/lib/auth/rate-limit";
+import { createSession, purgeExpiredSessions, SESSION_COOKIE } from "@/lib/auth/session";
+import { getDb } from "@/lib/db";
+import type { Db } from "@/lib/db/types";
+import { user } from "@/lib/db/schema";
+
+export type LoginState = { error?: string };
+
+const credentials = z.object({
+  email: z.string().trim().toLowerCase().email(),
+  password: z.string().min(1).max(200),
+});
+
+const GENERIC_ERROR = "Email atau password salah.";
+
+export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const parsed = credentials.safeParse({ email: formData.get("email"), password: formData.get("password") });
+  if (!parsed.success) return { error: GENERIC_ERROR };
+  const { email, password } = parsed.data;
+
+  const h = await headers();
+  const ip = h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const key = `${ip}|${email}`;
+
+  const gate = loginLimiter.check(key);
+  if (!gate.allowed) {
+    const minutes = Math.max(1, Math.ceil(gate.retryAfterMs / 60_000));
+    return { error: `Terlalu banyak percobaan. Coba lagi dalam ${minutes} menit.` };
+  }
+
+  const db = getDb() as unknown as Db;
+  const [found] = await db.select().from(user).where(eq(user.email, email)).limit(1);
+  const ok = found ? await verifyPassword(found.passwordHash, password) : await verifyAgainstDummy(password);
+  if (!found || !ok) {
+    loginLimiter.recordFailure(key);
+    return { error: GENERIC_ERROR };
+  }
+
+  loginLimiter.reset(key);
+  await purgeExpiredSessions(db);
+  const { token, expiresAt } = await createSession(db, found.id);
+  (await cookies()).set(SESSION_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    expires: expiresAt,
+  });
+  redirect("/keuangan");
+}
