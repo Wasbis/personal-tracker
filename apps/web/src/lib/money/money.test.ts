@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allocate, formatRupiah, formatRupiahCompact, parseRupiah } from "./index";
+import { allocate, formatMoneyInput, formatRupiah, formatRupiahCompact, parseRupiah } from "./index";
 
 describe("formatRupiah", () => {
   it("formats with dot thousands", () => {
@@ -45,5 +45,30 @@ describe("allocate", () => {
   it("puts remainder on the largest weight", () => {
     const parts = allocate(100, [1, 1, 1]);
     expect(parts.reduce((a, b) => a + b, 0)).toBe(100);
+  });
+});
+
+describe("formatMoneyInput", () => {
+  it.each([
+    ["", ""],
+    ["3", "3"],
+    ["30000", "30.000"],
+    ["30000000", "30.000.000"],
+    ["30.000.0", "300.000"],
+    ["30.000.000", "30.000.000"],
+    ["Rp 87500", "87.500"],
+    ["007", "7"],
+    ["0", "0"],
+    ["abc123", "abc123"],
+  ])("formats %j as %j", (input, expected) => expect(formatMoneyInput(input)).toBe(expected));
+
+  it("keeps shorthand typed with letters so the parser can read it", () => {
+    expect(formatMoneyInput("87rb")).toBe("87rb");
+    expect(parseRupiah(formatMoneyInput("1,5jt"))).toBe(1_500_000);
+  });
+
+  it("output always parses back to the typed number", () => {
+    expect(parseRupiah(formatMoneyInput("30000000"))).toBe(30_000_000);
+    expect(parseRupiah(formatMoneyInput("1250"))).toBe(1_250);
   });
 });

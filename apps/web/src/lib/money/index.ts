@@ -4,6 +4,17 @@ function group(n: number): string {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
+/**
+ * Live formatting for a money text field: digits get dot thousands as the user types ("30000000" becomes
+ * "30.000.000"). Text with letters ("87rb", "1,5jt") is left alone so parseRupiah can read the shorthand.
+ */
+export function formatMoneyInput(raw: string): string {
+  const text = raw.replace(/rp\.?/gi, "");
+  if (/[a-z]/i.test(text)) return text;
+  const digits = text.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+  return digits === "" ? "" : group(Number(digits.slice(0, 15)));
+}
+
 /** Full format: "Rp 87.500", negative "-Rp 87.500". */
 export function formatRupiah(amount: number): string {
   if (!Number.isSafeInteger(amount)) throw new RangeError("amount must be a safe integer");

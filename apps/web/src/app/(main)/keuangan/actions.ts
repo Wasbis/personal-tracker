@@ -8,6 +8,8 @@ import type { Db } from "@/lib/db/types";
 import { createAccount, setAccountArchived, type CreateAccountInput } from "@/lib/ledger/accounts";
 import { occurredAtFromDate } from "@/lib/ledger/dates";
 import { ERROR_MESSAGES, LedgerError } from "@/lib/ledger/errors";
+import { createTransaction, deleteTransaction, type TransactionInput } from "@/lib/ledger/transactions";
+import { deleteTemplate, getTemplate, saveTemplate } from "@/lib/ledger/quick";
 import { createTransfer } from "@/lib/ledger/transfer";
 import { parseRupiah } from "@/lib/money";
 
@@ -86,4 +88,175 @@ export async function setAccountArchivedAction(_prev: FormState, fd: FormData): 
   revalidatePath("/keuangan");
   revalidatePath(`/keuangan/akun/${id}`);
   return {};
+}
+
+type RawLine = { name?: string; amount?: string; borneBy?: string };
+
+function readLines(fd: FormData): RawLine[] | null {
+  try {
+    const parsed: unknown = JSON.parse(text(fd, "items") || "[]");
+    return Array.isArray(parsed) ? (parsed as RawLine[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function createTransactionAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireUser();
+
+  const type = text(fd, "type");
+  const occurredAt = occurredAtFromDate(text(fd, "date"), new Date());
+  if (!occurredAt) return { error: ERROR_MESSAGES.INVALID_DATE };
+
+  const common = {
+    id: text(fd, "id") || undefined,
+    occurredAt,
+    merchantName: text(fd, "merchantName") || undefined,
+    categoryId: text(fd, "categoryId") || undefined,
+    note: text(fd, "note") || undefined,
+    source: "manual" as const,
+  };
+
+  let input: TransactionInput;
+  if (type === "income") {
+    const total = parseRupiah(text(fd, "amount"));
+    if (total === null) return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
+    input = { ...common, type: "income", totalAmount: total, toAccountId: text(fd, "accountId") };
+  } else {
+    const borneBy = text(fd, "borneBy") as "shared" | "personal_abid" | "personal_x" | "split";
+    let totalAmount: number | null;
+    const items: Extract<TransactionInput, { type: "expense" }>["items"] = [];
+    const adjustments: Extract<TransactionInput, { type: "expense" }>["adjustments"] = [];
+
+    if (borneBy === "split") {
+      const lines = readLines(fd);
+      if (!lines) return { error: ERROR_MESSAGES.INVALID_INPUT };
+      for (const line of lines.filter((l) => (l.name ?? "").trim() || (l.amount ?? "").trim())) {
+        const lineAmount = parseRupiah(line.amount ?? "");
+        if (lineAmount === null || !(line.name ?? "").trim()) return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
+        items.push({
+          name: line.name as string,
+          unitPrice: lineAmount,
+          lineAmount,
+          borneBy: line.borneBy as "shared" | "personal_abid" | "personal_x",
+        });
+      }
+      if (items.length === 0) return { error: ERROR_MESSAGES.SPLIT_NEEDS_ITEMS };
+      const tax = text(fd, "tax") === "" ? 0 : parseRupiah(text(fd, "tax"));
+      const discount = text(fd, "discount") === "" ? 0 : parseRupiah(text(fd, "discount"));
+      if (tax === null || discount === null) return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
+      if (tax > 0) adjustments.push({ name: "Pajak dan service", amount: tax });
+      if (discount > 0) adjustments.push({ name: "Diskon", amount: -discount });
+      // With items the total is derived, so it can never disagree with them (R3).
+      totalAmount = items.reduce((sum, i) => sum + i.lineAmount, 0) + tax - discount;
+    } else {
+      totalAmount = parseRupiah(text(fd, "amount"));
+    }
+    if (totalAmount === null) return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
+
+    input = {
+      ...common,
+      type: "expense",
+      totalAmount,
+      paidFromAccountId: text(fd, "accountId"),
+      fundedBy: text(fd, "fundedBy") as "abid" | "x" | "pool",
+      borneBy,
+      items,
+      adjustments,
+    };
+  }
+
+  try {
+    await createTransaction(db(), input);
+  } catch (e) {
+    return toState(e);
+  }
+  revalidatePath("/keuangan", "layout");
+  redirect("/keuangan/transaksi");
+}
+
+export async function deleteTransactionAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireUser();
+  try {
+    await deleteTransaction(db(), text(fd, "id"));
+  } catch (e) {
+    return toState(e);
+  }
+  revalidatePath("/keuangan", "layout");
+  redirect("/keuangan/transaksi");
+}
+
+type QuickBorneBy = "shared" | "personal_abid" | "personal_x";
+
+export async function quickAddAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireUser();
+
+  const totalAmount = parseRupiah(text(fd, "amount"));
+  if (totalAmount === null) return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
+  const fundedBy = text(fd, "fundedBy") as "abid" | "x" | "pool";
+  const borneBy = text(fd, "borneBy") as QuickBorneBy;
+  const paidFromAccountId = text(fd, "accountId");
+  const categoryId = text(fd, "categoryId") || undefined;
+  const id = text(fd, "id") || crypto.randomUUID();
+
+  try {
+    await createTransaction(db(), {
+      id, type: "expense", occurredAt: new Date(), totalAmount, paidFromAccountId, fundedBy, borneBy, categoryId, source: "quick",
+    });
+  } catch (e) {
+    return toState(e);
+  }
+
+  // The expense is already saved, so a failed template save must not turn into an error here.
+  let templateFailed = false;
+  const templateName = text(fd, "templateName");
+  if (text(fd, "saveTemplate") === "on" && templateName) {
+    try {
+      await saveTemplate(db(), {
+        id: crypto.randomUUID(), name: templateName, totalAmount, paidFromAccountId, categoryId: categoryId ?? null, fundedBy, borneBy,
+      });
+    } catch {
+      templateFailed = true;
+    }
+  }
+  revalidatePath("/keuangan", "layout");
+  redirect(`/keuangan/cepat?ok=${id}${templateFailed ? "&tpl=gagal" : ""}`);
+}
+
+export async function runTemplateAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireUser();
+  const id = crypto.randomUUID();
+  try {
+    const t = await getTemplate(db(), text(fd, "templateId"));
+    await createTransaction(db(), {
+      id, type: "expense", occurredAt: new Date(), totalAmount: t.totalAmount, paidFromAccountId: t.paidFromAccountId,
+      fundedBy: t.fundedBy, borneBy: t.borneBy, categoryId: t.categoryId ?? undefined, merchantName: t.name, source: "quick",
+    });
+  } catch (e) {
+    return toState(e);
+  }
+  revalidatePath("/keuangan", "layout");
+  redirect(`/keuangan/cepat?ok=${id}`);
+}
+
+export async function deleteTemplateAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireUser();
+  try {
+    await deleteTemplate(db(), text(fd, "templateId"));
+  } catch (e) {
+    return toState(e);
+  }
+  revalidatePath("/keuangan/cepat");
+  return {};
+}
+
+export async function undoQuickAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireUser();
+  try {
+    await deleteTransaction(db(), text(fd, "id"));
+  } catch (e) {
+    return toState(e);
+  }
+  revalidatePath("/keuangan", "layout");
+  redirect("/keuangan/cepat");
 }

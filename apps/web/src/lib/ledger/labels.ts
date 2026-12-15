@@ -25,3 +25,18 @@ export const TRANSACTION_TYPE_LABELS: Record<string, string> = {
   opening: "Saldo awal",
   adjustment: "Penyesuaian",
 };
+
+export const BORNE_BY_LABELS: Record<string, string> = {
+  shared: "Bersama",
+  personal_abid: "Abid",
+  personal_x: "X",
+  split: "Per item",
+};
+
+/** Reimbursement status. "none" has no label so lists stay quiet for transactions without a receivable. */
+export const REIMBURSEMENT_LABELS: Record<string, string> = {
+  pending: "Belum diganti",
+  partial: "Diganti sebagian",
+  settled: "Sudah diganti",
+  void: "Dibatalkan",
+};

@@ -47,8 +47,20 @@ export default async function Page() {
 
       <div className="mb-6 grid grid-cols-2 gap-3">
         <Link
+          href="/keuangan/cepat"
+          className="col-span-2 flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-ink"
+        >
+          Tambah cepat
+        </Link>
+        <Link
+          href="/keuangan/transaksi/baru"
+          className="col-span-2 flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
+        >
+          Catat lengkap (item, pajak, pemasukan)
+        </Link>
+        <Link
           href="/keuangan/akun/baru"
-          className="flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-ink"
+          className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
         >
           Tambah akun
         </Link>
@@ -58,10 +70,18 @@ export default async function Page() {
         >
           Transfer
         </Link>
+        <Link
+          href="/keuangan/transaksi"
+          className="col-span-2 flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
+        >
+          Semua transaksi
+        </Link>
       </div>
 
       {!hasOwnAccounts ? (
-        <EmptyState title="Belum ada akun" hint="Tambah akun pertama, misalnya dompet tunai atau rekening bank." />
+        <div className="mb-6">
+          <EmptyState title="Belum ada akun" hint="Tambah akun pertama, misalnya dompet tunai atau rekening bank." />
+        </div>
       ) : null}
 
       {GROUPS.map(({ code, title, note }) => {

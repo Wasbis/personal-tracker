@@ -33,3 +33,43 @@ export function SubmitButton({ pending, children, pendingLabel }: { pending: boo
     </button>
   );
 }
+
+/** Single-choice pills (radio inputs), 48px tap targets. The selected pill is marked by fill and a check, not color alone. */
+export function ChoiceGroup({
+  name,
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  name: string;
+  label: string;
+  options: Array<{ value: string; label: string }>;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <fieldset className="flex flex-col gap-1.5">
+      <legend className="mb-1.5 text-sm text-ink-muted">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <label
+            key={o.value}
+            className="flex min-h-12 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-base has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:font-semibold has-[:checked]:text-primary-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              checked={value === o.value}
+              onChange={() => onChange(o.value)}
+              className="sr-only"
+            />
+            {value === o.value ? <span aria-hidden>✓</span> : null}
+            {o.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

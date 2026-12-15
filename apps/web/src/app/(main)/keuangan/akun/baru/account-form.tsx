@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Field, FormError, inputClass, SubmitButton } from "@/components/ui/form";
+import { MoneyInput } from "@/components/ui/money-input";
 import { USER_ACCOUNT_TYPES } from "@/lib/ledger/constants";
 import { ACCOUNT_TYPE_LABELS } from "@/lib/ledger/labels";
 import { createAccountAction, type FormState } from "../../actions";
@@ -38,9 +39,9 @@ export function AccountForm() {
       </Field>
       <Field
         label={isCredit ? "Utang saat ini" : "Saldo awal"}
-        hint={isCredit ? "Isi jumlah yang harus dibayar, kosongkan bila belum ada. Contoh: 1,5jt" : "Boleh dikosongkan. Contoh: 250000, 250.000, atau 250rb"}
+        hint={isCredit ? "Isi jumlah yang harus dibayar, kosongkan bila belum ada. Contoh: 1.500.000" : "Boleh dikosongkan. Contoh: 250.000"}
       >
-        <input name="openingBalance" inputMode="decimal" placeholder="0" className={inputClass} />
+        <MoneyInput name="openingBalance" />
       </Field>
       <FormError message={state.error} />
       <SubmitButton pending={pending} pendingLabel="Menyimpan...">

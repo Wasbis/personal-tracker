@@ -10,6 +10,14 @@ export const ERROR_MESSAGES = {
   ACCOUNT_PROTECTED: "Akun ini tidak bisa diarsipkan.",
   SAME_ACCOUNT: "Akun asal dan tujuan harus berbeda.",
   DUPLICATE_NAME: "Pemilik ini sudah punya akun dengan nama yang sama.",
+  ITEMS_MISMATCH: "Jumlah item (termasuk pajak dan diskon) harus sama dengan total.",
+  SPLIT_NEEDS_ITEMS: "Pembagian per item butuh minimal satu item.",
+  CATEGORY_NOT_FOUND: "Kategori tidak ditemukan atau tidak cocok dengan jenis transaksi.",
+  TRANSACTION_NOT_FOUND: "Transaksi tidak ditemukan.",
+  NOT_SUPPORTED: "Jenis transaksi ini tidak bisa diubah di sini.",
+  SETTLEMENT_LOCKED: "Transaksi ini sudah punya pelunasan. Batalkan pelunasannya dulu.",
+  TEMPLATE_LIMIT: "Template sudah penuh (maksimal 12). Hapus satu dulu.",
+  TEMPLATE_NOT_FOUND: "Template tidak ditemukan.",
   BALANCE_NOT_ZERO: "Saldo harus Rp 0 sebelum diarsipkan. Pindahkan dulu lewat transfer.",
 } as const;
 

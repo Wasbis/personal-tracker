@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { Field, FormError, inputClass, SubmitButton } from "@/components/ui/form";
+import { MoneyInput } from "@/components/ui/money-input";
 import { formatRupiah } from "@/lib/money";
 import { createTransferAction, type FormState } from "../actions";
 
@@ -43,8 +44,8 @@ export function TransferForm({
           {options}
         </select>
       </Field>
-      <Field label="Nominal" hint="Contoh: 300000, 300.000, atau 300rb">
-        <input name="amount" inputMode="decimal" required placeholder="0" className={inputClass} />
+      <Field label="Nominal" hint="Pemisah ribuan otomatis. Contoh: 300.000">
+        <MoneyInput name="amount" required />
       </Field>
       <Field label="Tanggal">
         <input name="date" type="date" required defaultValue={today} max={today} className={inputClass} />
