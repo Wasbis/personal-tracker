@@ -7,18 +7,44 @@ import { Pool } from "pg";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "../src/lib/auth/password";
 import * as schema from "../src/lib/db/schema";
 
+// Reads one line without echoing it. Uses raw mode on a real terminal; readline's own
+// refresh escape codes erased the prompt on Windows terminals, so it is not used there.
 function askHidden(question: string): Promise<string> {
   return new Promise((resolve) => {
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-    const muted = rl as unknown as { _writeToOutput: (s: string) => void };
-    muted._writeToOutput = (s) => {
-      if (s.includes("\n") || s.includes("\r")) process.stdout.write(s);
-    };
     process.stdout.write(question);
-    rl.question("", (answer) => {
-      rl.close();
-      resolve(answer);
-    });
+    const stdin = process.stdin;
+    if (!stdin.isTTY) {
+      const rl = readline.createInterface({ input: stdin, terminal: false });
+      rl.question("", (answer) => {
+        rl.close();
+        resolve(answer);
+      });
+      return;
+    }
+    let buf = "";
+    const finish = (value: string) => {
+      stdin.off("data", onData);
+      stdin.setRawMode(false);
+      stdin.pause();
+      process.stdout.write("\n");
+      resolve(value);
+    };
+    const onData = (chunk: string) => {
+      for (const c of chunk) {
+        if (c === "\r" || c === "\n") return finish(buf);
+        if (c === "\u0003") {
+          stdin.setRawMode(false);
+          process.stdout.write("\n");
+          process.exit(130);
+        }
+        if (c === "\u007f" || c === "\b") buf = buf.slice(0, -1);
+        else buf += c;
+      }
+    };
+    stdin.setEncoding("utf8");
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.on("data", onData);
   });
 }
 
