@@ -16,6 +16,7 @@ Peta dokumen perencanaan. Instruksi untuk AI coding tool ada di [../AGENTS.md](.
 10. [10-PRIVACY-BACKUP.md](10-PRIVACY-BACKUP.md)
 11. [11-WEEKLY-REPORT-TEMPLATE.md](11-WEEKLY-REPORT-TEMPLATE.md)
 12. [12-HEALTH-MODULE.md](12-HEALTH-MODULE.md): modul kesehatan (gym, makan, tidur, kopi, berat), pasca MVP
+13. [13-CHANGELOG.md](13-CHANGELOG.md): log semua perubahan, terbaru di atas
 
 ## Status
 
@@ -33,4 +34,5 @@ Peta dokumen perencanaan. Instruksi untuk AI coding tool ada di [../AGENTS.md](.
 | 10-PRIVACY-BACKUP | Siap | |
 | 11-WEEKLY-REPORT-TEMPLATE | Siap | |
 | 12-HEALTH-MODULE | Draft | Modul tambahan pasca MVP, lihat D-023 |
+| 13-CHANGELOG | Siap | Diperbarui setiap task selesai |
 | AGENTS.md, CLAUDE.md, DESIGN.md | Draft | Perintah di AGENTS.md TODO sampai W1-01 |

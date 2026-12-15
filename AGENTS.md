@@ -31,6 +31,7 @@ Primary instructions for AI coding tools working in this repo. Read this first, 
 | docs/10-PRIVACY-BACKUP.md | Privacy, backup, threats |
 | docs/11-WEEKLY-REPORT-TEMPLATE.md | Weekly report |
 | docs/12-HEALTH-MODULE.md | Health module (gym, meals, sleep, caffeine, weight), post-MVP, not part of the 4-week MVP |
+| docs/13-CHANGELOG.md | Single log of every change, newest first. Update it with each task before committing |
 
 ## Folder structure
 
@@ -102,6 +103,7 @@ Run from `apps/web` unless noted. Package manager: npm.
 4. Money and ledger invariants verified (balances unchanged by transfers, sums match).
 5. Empty, loading, error states exist.
 6. Docs updated if behavior or decisions changed (docs/09 for decisions).
+6a. Entry added to docs/13-CHANGELOG.md (what changed, task id, decision id, commit when known).
 7. No new large dependency without a decision entry.
 
 ## Explicit prohibitions
