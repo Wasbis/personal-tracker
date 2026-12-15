@@ -6,6 +6,10 @@ Total estimasi awal: minggu 1 = 13 jam, minggu 2 = 11 jam, minggu 3 = 14 jam, mi
 
 Format: **ID**, judul, modul, estimasi, dependensi, deskripsi, acceptance criteria (AC), rujukan.
 
+## Jadwal ulang per 15 Des 2026 (D-030)
+
+Target D-024 terlewat (hanya W1-04 selesai pada 15 Des). Rilis dipecah: **rilis v0 tanpa scan** setelah M0 dan M1 (sekitar 4 Jan 2027), lalu M2 dan M3. W4-03 (pelunasan piutang) dan W4-05 (backup dan export) dipindah ke v0 karena tidak bergantung pada scan. Pemakaian nyata (M4) mulai dari v0. Perkiraan dengan kapasitas 11 jam per minggu: M0 sekitar 22 Des, M1 sekitar 4 Jan, M2 sekitar 18 Jan, M3 sekitar 22 sampai 25 Jan. Bila kapasitas nyata lebih rendah, semua tanggal ikut mundur.
+
 ## Milestone dan jadwal revisi (D-024)
 
 Status per 20 Nov 2026. Tanggal minggu di bagian bawah (9 sampai 15 Nov dan seterusnya) adalah rencana awal. Yang berlaku adalah milestone berikut. Asumsi: kapasitas 11 jam per minggu dan sekitar 4 jam sampai 22 Nov. Estimasi sisa MVP naik dari sekitar 46 jam menjadi sekitar 53 jam karena task baru dan revisi estimasi OCR.
@@ -61,7 +65,7 @@ Urutan pemotongan bila mepet: semua item "Boleh ditunda", lalu W4-04, lalu catat
 - AC: transfer tidak mengubah total saldo dan tidak muncul di pengeluaran; saldo = opening + SUM(ledger); unit test untuk perhitungan saldo.
 - Rujukan: docs/02 bagian 5 dan R1, R2; docs/08 Parties/akun.
 
-### W1-05 CRUD transaksi, kategori, kalkulasi piutang
+### W1-05 CRUD transaksi, kategori, kalkulasi piutang (SEBAGIAN: buat, daftar, detail, hapus selesai; edit transaksi (R6) belum, lihat D-030)
 - Modul: TRX/RMB. Estimasi: 3 jam. Dependensi: W1-04.
 - Deskripsi: Form transaksi (nominal, akun, kategori, tanggal, dana siapa, buat siapa, item opsional), daftar dan detail, kategori dua level. Fungsi murni `calculateReimbursements` (R4) dengan unit test untuk lima skenario di docs/02 bagian 7.
 - AC: kelima skenario menghasilkan angka persis seperti dokumen; SUM(item) harus sama total; pembulatan pajak tepat; transaksi tersimpan membuat ledger dan reimbursement dalam satu DB transaction.
@@ -79,7 +83,7 @@ Urutan pemotongan bila mepet: semua item "Boleh ditunda", lalu W4-04, lalu catat
 - AC: halaman login terbuka dari HP lewat HTTPS; app terpasang di Android; `docker compose up` di server menjalankan app dan DB; `GET /api/health` hijau; pemakaian memori sesuai batas di docs/03 bagian 13.
 - Rujukan: docs/03 bagian 7 dan 13, D-020.
 
-### W1-08 Quick add transaksi (baru, D-024)
+### W1-08 Quick add transaksi (SELESAI, lihat D-031; belum dicoba di HP)
 - Modul: TRX. Estimasi: 1,5 jam. Dependensi: W1-05.
 - Deskripsi: Jalur input cepat sesuai prinsip satu tap: keypad nominal (parser Rupiah "87rb"), akun terakhir dipakai, kategori satu tap dari merchant atau kategori yang sering dipakai, dan template (US-TRX-3) untuk transaksi rutin yang menyiapkan form terisi. Jalur ini juga menjadi layar manual saat scan gagal.
 - AC: transaksi umum tersimpan dalam maksimal 3 tap setelah nominal; template menyiapkan form terisi dan tersimpan dengan satu tap; memakai fungsi yang sama dengan W1-05 sehingga ledger dan piutang tetap benar.
