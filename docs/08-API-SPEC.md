@@ -12,6 +12,9 @@ Status: Draft. Rujukan: [02-DATA-MODEL.md](02-DATA-MODEL.md), [06-OCR-SPEC.md](0
 - **Paginasi:** cursor. `?limit=50&cursor=<opaque>`; respons `{ "data": [...], "next_cursor": "..." | null }`.
 - **Error:** HTTP status sesuai, body `{ "error": { "code": "VALIDATION_FAILED", "message": "teks Indonesia", "fields": { "total_amount": "harus > 0" } } }`. Kode: `UNAUTHENTICATED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_FAILED`, `CONFLICT`, `DUPLICATE_DETECTED`, `LEDGER_IMBALANCE`, `SETTLEMENT_LOCKED`, `OCR_FAILED`, `RATE_LIMITED`.
 - Soft delete: `DELETE` menandai `deleted_at`.
+- **Antarmuka (D-025):** logika bisnis ada di `lib/`. Jalur tulis yang dipakai outbox offline dan upload scan diekspos sebagai route handler di path berikut dengan `Idempotency-Key`. Layar biasa boleh memakai server action yang memanggil layanan `lib/` yang sama. Login saat ini adalah server action, jadi endpoint `/auth/*` belum dibangun dan tidak wajib.
+- **Penanda:** endpoint bertanda "pasca MVP" atau "boleh ditunda" tidak dibangun di bulan 1.
+- **Idempotensi:** `id` UUID buatan client pada POST sudah menjadi kunci idempotency (insert ulang dengan id sama mengembalikan data lama). `Idempotency-Key` hanya wajib untuk aksi tanpa id baru, misalnya `settle` dan `confirm`.
 
 ## Auth
 
@@ -96,7 +99,7 @@ Status `scan_job`: `queued`, `running`, `review`, `saved`, `failed`, `discarded`
 |---|---|---|
 | GET | /reimbursements?status=pending | `{ pairs: [ {creditor, debtor, pending_amount, items: [...] } ], net: [ {from, to, amount} ] }` |
 | POST | /reimbursements/settle | Request di bawah |
-| POST | /reimbursements/match-proof | multipart `image`; 200 `{extracted: {total_amount, occurred_at, counterparty}, suggestions: [ {reimbursement_ids: [...], total_amount, confidence} ]}` |
+| POST | /reimbursements/match-proof | multipart `image`; 200 `{extracted: {total_amount, occurred_at, counterparty}, suggestions: [ {reimbursement_ids: [...], total_amount, confidence} ]}`. Boleh ditunda (W4-03b) |
 | POST | /settlements/:transaction_id/undo | Membatalkan pelunasan |
 
 ```json
@@ -119,7 +122,7 @@ Response 201: `{settlement_transaction, applied: [ {reimbursement_id, applied_am
 | GET | /places | Filter: `status,category,tag,q,near_origin_id,max_distance_m,sort(distance|score|cost|recent)`; item memuat `distances: [ {origin_id, distance_m, est_minutes} ]`, `avg_score`, `avg_cost_amount` |
 | POST | /places | `{name, category, tags[], address, lat, lng, maps_url, opening_hours, price_min, price_max, status, reason, source_recommendation}` |
 | GET/PATCH/DELETE | /places/:id | |
-| GET | /places/random | `?max_distance_m&max_budget_amount&list` (rekomendasi acak dari wishlist) |
+| GET | /places/random | `?max_distance_m&max_budget_amount&list` (rekomendasi acak dari wishlist). Pasca MVP, backlog bulan 2 |
 | GET | /origin-points | CRUD: POST/PATCH/DELETE `/origin-points/:id` |
 | GET/PUT | /wishlist/:place_id | `{priority, estimated_cost, planned_date}` |
 
@@ -145,7 +148,7 @@ POST /attachments (multipart; `{id, url}`), GET /attachments/:id (stream, auth),
 | GET | /reports/summary?month= | Dasar dashboard dan recap: `{income_amount, expense_amount, by_category[], places: {count, total_spent_amount, favorite, most_expensive}}` |
 | GET | /export?format=json | Seluruh data (zip bila ada lampiran) |
 | GET | /export?format=csv&table=transactions | CSV per tabel |
-| POST | /backup | Memicu backup manual; 202 |
+| POST | /backup | Memicu backup manual; 202. Pasca MVP. Backup MVP lewat skrip server (W1-09, W4-05) |
 | GET | /health | `{status, db, ocr}` tanpa auth, tanpa data sensitif |
 
 ## Service OCR (internal)

@@ -236,4 +236,4 @@ Aturan penyajian: bahasa netral dan suportif, tampilkan jumlah sampel, dan jelas
 - Posisi navigasi: BottomNav saat ini lima tab. Modul ini diakses lewat Home dan halaman hub, keputusan final saat task H-09.
 - Isi preset kafein dan daftar gerakan awal.
 - Tombol Tidur dan Bangun: PWA tidak bisa menjamin alarm di latar belakang, jadi tahap 2 dimulai sebagai pencatat dan pengingat (Q-017).
-- Pemakaian `client_id` untuk idempotency pada tabel baru (Q-018). Antrean offline penting untuk log set di gym dengan sinyal buruk.
+- Idempotency: UUID primary key buatan client sudah cukup sebagai kunci (Q-018, D-024), tidak perlu kolom `client_id`. Antrean offline tetap penting untuk log set di gym dengan sinyal buruk.

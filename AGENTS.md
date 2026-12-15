@@ -13,7 +13,7 @@ Primary instructions for AI coding tools working in this repo. Read this first, 
 7. When funder differs from bearer, a reimbursement (receivable) is created automatically.
 8. Scan flow: local OCR/VLM, deterministic validation, confirmation screen, save. Nothing is saved without confirmation.
 9. UI language is Indonesian, currency is Rupiah, timezone is Asia/Jakarta. Code and identifiers are English.
-10. MVP is 4 weeks starting 2026-11-09. Scope is in docs/01-PRD.md, tasks in docs/07-BACKLOG.md.
+10. MVP started 2026-11-09. The schedule was revised in D-024 (milestones M0 to M8 in docs/07-BACKLOG.md, personal release around 2026-12-21 to 12-24). Scope is in docs/01-PRD.md, tasks in docs/07-BACKLOG.md.
 
 ## Document map
 

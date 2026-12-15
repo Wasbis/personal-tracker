@@ -27,7 +27,7 @@ Peta dokumen perencanaan. Instruksi untuk AI coding tool ada di [../AGENTS.md](.
 | 04-DESIGN-SYSTEM | Draft | Kontras token harus diverifikasi di W1-03 |
 | 05-UX-IA-FLOWS | Siap | |
 | 06-OCR-SPEC | Draft | Tabel hasil model diisi minggu 3 |
-| 07-BACKLOG | Siap | Total jam melebihi kapasitas (Q-010) |
+| 07-BACKLOG | Siap | Jadwal dan prioritas direvisi di D-024 (milestone M0 sampai M8) |
 | 08-API-SPEC | Siap | |
 | 09-DECISIONS | Draft | Open Questions terbuka |
 | 10-PRIVACY-BACKUP | Siap | |

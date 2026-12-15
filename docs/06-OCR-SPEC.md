@@ -113,6 +113,8 @@ Tabel `merchant_rule` (merchant_id unik): `category_id`, `default_funded_by_part
 
 ## 6. Prompt template awal untuk VLM
 
+Catatan yang berlaku (D-019): bagian ini hanya dipakai bila VLM dipakai kelak. MVP memakai PP-OCR + parser aturan, lihat bagian 10.
+
 Dikirim sebagai pesan sistem dan pengguna ke VLM (bahasa Inggris agar model stabil). Dievaluasi dan disetel di minggu 3.
 
 ```
@@ -138,7 +140,7 @@ Catatan: instruksi untuk tidak membaca nomor rekening, kartu, telepon, dan saldo
 
 ## 7. Rencana uji model
 
-**Kandidat** (diputuskan lewat uji minggu 3):
+**Kandidat** (daftar di bawah adalah rencana awal. Daftar yang berlaku untuk MVP ada di bagian 10, D-019):
 1. Model OCR dokumen sekitar 1B: PaddleOCR-VL, GLM-OCR, MinerU2.5.
 2. VLM umum 7B: Qwen2.5-VL 7B atau MiniCPM-V (4-bit, muat di GPU 12 GB).
 3. OCR teks saja: PP-OCR (tiny, small, medium) ditambah parser aturan (regex Indonesia) untuk merchant/total/tanggal.
@@ -157,7 +159,7 @@ Ground truth: file `data/ocr-samples/<id>.json` mengikuti skema bagian 1 (hanya 
 
 **Metrik:**
 - Akurasi per field: merchant (match setelah normalisasi, atau similarity >= 0,9), tanggal (exact sampai menit; atau sampai hari bila jam tidak tertera), total (exact integer), item (F1 pada pasangan nama dan line_amount, nama dengan similarity >= 0,85).
-- Waktu inferensi (median dan p95) pada CPU dan GPU.
+- Waktu inferensi (median dan p95) pada CPU dan GPU. Pengukuran wajib di server produksi (i5-7500), bukan di PC pengembangan (D-024).
 - Memori (VRAM/RAM puncak).
 - Tingkat output JSON invalid.
 - Kalibrasi confidence: apakah confidence < 0,75 menangkap sebagian besar kesalahan.
@@ -195,7 +197,7 @@ Kebijakan lebih luas di [10-PRIVACY-BACKUP.md](10-PRIVACY-BACKUP.md).
 
 ## 9. Kriteria keputusan lokasi inferensi
 
-Diputuskan di awal minggu 3 dengan data uji:
+Sudah diputuskan untuk MVP: server Fedora CPU-only (D-019, D-020). Tabel berikut dipertahankan sebagai rujukan bila VLM atau GPU dipakai kelak. Kriteria awal:
 
 | Kriteria | Ambang |
 |---|---|
@@ -209,4 +211,4 @@ Keputusan default bila data tidak menentukan: jalankan semuanya di PC Fedora (Q-
 
 ## 10. Pembaruan: mode CPU saja (D-019)
 
-Server tidak punya GPU, jadi kandidat uji minggu 3 menjadi: (1) **PaddleOCR PP-OCR + parser aturan** (utama), (2) **Tesseract + parser aturan** (pembanding). VLM 7B dan PaddleOCR-VL tidak diuji di MVP. OCR hanya menghasilkan teks dan posisi; parser aturan (bahasa Indonesia) mengisi merchant, tanggal, total, referensi, dan item. Item struk fisik adalah field tersulit, jadi layar konfirmasi dan opsi "simpan total saja" wajib. Ambang waktu di bagian 9 dipakai apa adanya (median 15 detik, p95 40 detik di CPU). Skema JSON dan validasi tidak berubah. Bagian prompt VLM (bagian 6) hanya berlaku bila VLM dipakai kelak.
+Server tidak punya GPU, jadi kandidat uji minggu 3 menjadi: (1) **PaddleOCR PP-OCR + parser aturan** (utama), (2) **Tesseract + parser aturan** (pembanding). VLM 7B dan PaddleOCR-VL tidak diuji di MVP. OCR hanya menghasilkan teks dan posisi; parser aturan (bahasa Indonesia) mengisi merchant, tanggal, total, referensi, dan item. Item struk fisik adalah field tersulit, jadi layar konfirmasi dan opsi "simpan total saja" wajib. Ambang waktu di bagian 9 dipakai apa adanya (median 15 detik, p95 40 detik di CPU). Skema JSON dan validasi tidak berubah. Bagian prompt VLM (bagian 6) hanya berlaku bila VLM dipakai kelak. Estimasi implementasi parser direvisi di D-024: W3-04 menjadi 6 jam, dengan urutan e-wallet dan m-banking lebih dulu, struk fisik cukup total dan tanggal bila mepet.

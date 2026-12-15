@@ -2,13 +2,42 @@
 
 Status: Draft. Setiap task dirancang sebagai satu prompt ke AI coding tool. Rujukan umum: [AGENTS.md](../AGENTS.md), [01-PRD.md](01-PRD.md), [02-DATA-MODEL.md](02-DATA-MODEL.md), [08-API-SPEC.md](08-API-SPEC.md).
 
-Total estimasi: minggu 1 = 13 jam, minggu 2 = 11 jam, minggu 3 = 14 jam, minggu 4 = 14 jam. Kapasitas 10 sampai 12 jam per minggu, jadi minggu 1, 3, 4 melebihi kapasitas (Q-010). Urutan pemotongan bila mepet: PIN, dashboard dasar, recap, lalu catatan "pakai nyata" diperpendek. Jangan memotong scan dan visit log.
+Total estimasi awal: minggu 1 = 13 jam, minggu 2 = 11 jam, minggu 3 = 14 jam, minggu 4 = 14 jam (jadwal dan estimasi yang berlaku sekarang ada di bagian "Milestone dan jadwal revisi", D-024). Kapasitas 10 sampai 12 jam per minggu, jadi minggu 1, 3, 4 melebihi kapasitas (Q-010). Urutan pemotongan bila mepet: PIN, dashboard dasar, recap, lalu catatan "pakai nyata" diperpendek. Jangan memotong scan dan visit log.
 
 Format: **ID**, judul, modul, estimasi, dependensi, deskripsi, acceptance criteria (AC), rujukan.
 
+## Milestone dan jadwal revisi (D-024)
+
+Status per 20 Nov 2026. Tanggal minggu di bagian bawah (9 sampai 15 Nov dan seterusnya) adalah rencana awal. Yang berlaku adalah milestone berikut. Asumsi: kapasitas 11 jam per minggu dan sekitar 4 jam sampai 22 Nov. Estimasi sisa MVP naik dari sekitar 46 jam menjadi sekitar 53 jam karena task baru dan revisi estimasi OCR.
+
+| # | Milestone | Isi | Jam | Kumulatif | Target |
+|---|---|---|---|---|---|
+| M0 | Fondasi jalan | W1-04, W1-05, W1-07, W1-08, W1-09 | 9 | 9 | sekitar 26 Nov |
+| M1 | Tempat dan budget | W2-01 sampai W2-05 | 11 | 20 | sekitar 2 Des |
+| M2 | Scan AI lokal | W3-01 sampai W3-06 | 19 | 39 | sekitar 14 Des |
+| M3 | Integrasi dan rilis pribadi | W4-01 sampai W4-06 | 14 | 53 | sekitar 24 Des (sekitar 21 Des bila item "Boleh ditunda" dipotong, hemat sekitar 4,5 jam) |
+| M4 | Pakai nyata | W4-07, minimal 4 hari berturut-turut | harian | | sekitar 25 sampai 28 Des |
+| M5 | Login Google | G-01 | 2 sampai 3 | | setelah M4 |
+| M6 | Kesehatan tahap 1 | H-01 sampai H-09 (docs/12) | 23 | | setelah M4 |
+| M7 | Backlog bulan 2 | Temuan pemakaian nyata, W4-03b, W4-08, import mutasi, utang dan tagihan | menyesuaikan | | |
+| M8 | Kesehatan tahap 2 | Analisis pola, tombol Tidur dan Bangun | menyesuaikan | | setelah data cukup |
+| M9 | Keuangan lanjutan | F-01 sampai F-13 (bagian "Keuangan lanjutan", D-028), tiga sub-fase M9a, M9b, M9c | sekitar 47 | | mulai setelah M4, boleh berjalan sebelum atau bergantian dengan M6 |
+
+Catatan jadwal: W1-06 (kumpulkan sampel OCR) berjalan paralel mulai sekarang. M2 butuh 50 sampel anonim, dan belum ada sampel sama sekali pada 20 Nov.
+
+### Prioritas per task
+
+| Prioritas | Task |
+|---|---|
+| Wajib | W1-04, W1-05, W1-06, W1-07, W1-08, W1-09, W2-01, W2-02, W2-03, W2-05, W3-01 sampai W3-06, W4-01, W4-03, W4-05 (backup dan export), W4-06, W4-07 |
+| Sebaiknya | W2-04 (jarak dan daftar terdekat), W4-02 (biaya per kunjungan), W4-04 (dashboard dan recap) |
+| Boleh ditunda | Peta Leaflet di W2-04 (hemat sekitar 1 jam), statistik "paling worth it" di W4-02 (sekitar 0,5 jam), PIN di W4-05 (sekitar 1 jam), W4-03b, W4-08 |
+
+Urutan pemotongan bila mepet: semua item "Boleh ditunda", lalu W4-04, lalu catatan "pakai nyata" diperpendek. Jangan memotong scan, visit log, dan backup.
+
 ## Minggu 1 (9 sampai 15 Nov): Fondasi
 
-### W1-01 Stack, repo, environment, deployment awal
+### W1-01 Stack, repo, environment (SEBAGIAN: stack, repo, compose DB sudah jalan; sisanya dipindah ke W1-07)
 - Modul: SYS. Estimasi: 2 jam. Dependensi: tidak ada.
 - Deskripsi: Konfirmasi stack (Q-004). Inisialisasi repo sesuai struktur di docs/03, compose untuk Postgres dan app, skrip dev, lint/format/test dasar, isi bagian perintah di AGENTS.md. Akses dari HP via Cloudflare Tunnel.
 - AC: `docker compose up` menjalankan app dan DB; halaman placeholder terbuka dari HP lewat HTTPS; perintah lint dan test berjalan; AGENTS.md TODO perintah terisi.
@@ -26,7 +55,7 @@ Format: **ID**, judul, modul, estimasi, dependensi, deskripsi, acceptance criter
 - AC: tanpa login semua route ter-redirect; app bisa diinstal di Android; tema terang dan gelap bekerja; BottomNav memakai token.
 - Rujukan: docs/03 bagian 6, docs/04.
 
-### W1-04 CRUD akun dan saldo, transfer
+### W1-04 CRUD akun dan saldo, transfer (SELESAI, lihat D-027)
 - Modul: ACC. Estimasi: 2 jam. Dependensi: W1-02, W1-03.
 - Deskripsi: Daftar akun dengan saldo (dihitung dari ledger), buat/arsipkan akun, transfer antar akun (double-entry), ringkasan net worth.
 - AC: transfer tidak mengubah total saldo dan tidak muncul di pengeluaran; saldo = opening + SUM(ledger); unit test untuk perhitungan saldo.
@@ -44,7 +73,25 @@ Format: **ID**, judul, modul, estimasi, dependensi, deskripsi, acceptance criter
 - AC: minimal 20 sampel anonim di `data/ocr-samples/anon/`, folder raw masuk gitignore, tidak ada data sensitif (daftar centang).
 - Rujukan: docs/06 bagian 7 dan 8.
 
-Target minggu 1: bisa buat akun, catat transaksi manual, saldo dan transfer benar.
+### W1-07 Deploy awal ke server, tunnel, PWA di HP (baru, D-024)
+- Modul: SYS. Estimasi: 2 jam. Dependensi: W1-03.
+- Deskripsi: Jalankan `docker compose` di server Fedora (i5-7500), pasang Cloudflare Tunnel (Q-008), buat user produksi, pasang PWA di HP, dan verifikasi build container web (menutup sisa W1-01). Pisahkan database pengembangan (PC Windows) dari database produksi (server): data nyata hanya dimasukkan ke produksi.
+- AC: halaman login terbuka dari HP lewat HTTPS; app terpasang di Android; `docker compose up` di server menjalankan app dan DB; `GET /api/health` hijau; pemakaian memori sesuai batas di docs/03 bagian 13.
+- Rujukan: docs/03 bagian 7 dan 13, D-020.
+
+### W1-08 Quick add transaksi (baru, D-024)
+- Modul: TRX. Estimasi: 1,5 jam. Dependensi: W1-05.
+- Deskripsi: Jalur input cepat sesuai prinsip satu tap: keypad nominal (parser Rupiah "87rb"), akun terakhir dipakai, kategori satu tap dari merchant atau kategori yang sering dipakai, dan template (US-TRX-3) untuk transaksi rutin yang menyiapkan form terisi. Jalur ini juga menjadi layar manual saat scan gagal.
+- AC: transaksi umum tersimpan dalam maksimal 3 tap setelah nominal; template menyiapkan form terisi dan tersimpan dengan satu tap; memakai fungsi yang sama dengan W1-05 sehingga ledger dan piutang tetap benar.
+- Rujukan: docs/01 US-TRX-3 dan prinsip 1, docs/05.
+
+### W1-09 Backup dini (baru, D-024)
+- Modul: SYS. Estimasi: 0,5 jam. Dependensi: W1-07.
+- Deskripsi: `pg_dump` harian lewat cron atau systemd timer ke disk kedua di server, retensi 7 hari. Enkripsi, rsync `uploads/`, dan uji restore penuh tetap di W4-05.
+- AC: file dump harian muncul dan berhasil di-restore ke database kosong secara manual satu kali.
+- Rujukan: docs/10 bagian 3.
+
+Target minggu 1: bisa login, buat akun, catat transaksi manual dan cepat, saldo dan transfer benar, aplikasi terdeploy dan terpasang di HP.
 
 ## Minggu 2 (16 sampai 22 Nov): Tempat dan budget
 
@@ -90,18 +137,18 @@ Target minggu 2: satu kunjungan lengkap dengan review, jarak dari tiap titik, si
 
 ### W3-02 Uji 2 sampai 3 model dan keputusan
 - Modul: SCN. Estimasi: 3 jam. Dependensi: W3-01.
-- Deskripsi: Skrip evaluasi di `apps/ocr/eval`, jalankan kandidat, isi tabel hasil, putuskan model dan lokasi inferensi (Q-005, Q-007). Catat di docs/09.
+- Deskripsi: Skrip evaluasi di `apps/ocr/eval`, jalankan kandidat **di server produksi (i5-7500), bukan di PC pengembangan**, karena ambang waktu bergantung pada CPU server. Isi tabel hasil, putuskan model dan lokasi inferensi (Q-005, Q-007). Catat di docs/09.
 - AC: tabel hasil di docs/06 terisi; keputusan tercatat dengan angka; bila semua < 80 persen, rencana fallback dicatat.
 - Rujukan: docs/06 bagian 7 dan 9.
 
 ### W3-03 Service OCR dan skema JSON
-- Modul: SCN. Estimasi: 2 jam. Dependensi: W3-02.
+- Modul: SCN. Estimasi: 3 jam (revisi D-024, awalnya 2 jam). Dependensi: W3-02.
 - Deskripsi: FastAPI `/extract`, `/health`, Pydantic sesuai skema, retry sekali bila JSON invalid, timeout, integrasi dari Next.js (`POST /scans`, `GET /scans/:id`), compose.
 - AC: gambar uji menghasilkan JSON valid; kegagalan menghasilkan status failed; token internal diperiksa.
 - Rujukan: docs/06 bagian 1, docs/08 Scan, docs/03 bagian 4.
 
-### W3-04 Validasi deterministik dan normalisasi merchant
-- Modul: SCN. Estimasi: 2 jam. Dependensi: W3-03.
+### W3-04 Validasi deterministik, normalisasi merchant, dan parser aturan
+- Modul: SCN. Estimasi: 6 jam (revisi D-024, awalnya 2 jam, lalu 3 sampai 4 jam di D-019). Parser aturan untuk format GoPay, Dana, OVO, ShopeePay, m-banking, dan struk fisik adalah pekerjaan terbesar di M2. Bila mepet, kerjakan e-wallet dan m-banking lebih dulu, struk fisik cukup total dan tanggal. Dependensi: W3-03.
 - Deskripsi: Modul V1 sampai V8, parser Rupiah, normalizeMerchant, unit test.
 - AC: tabel kasus uji parser Rupiah lolos ("Rp 87.500", "87,500", "87rb"); contoh "QRIS KOPI TUJUH - Sudirman" menjadi `kopi tujuh`; error dan warn sesuai tabel.
 - Rujukan: docs/06 bagian 2, 3.
@@ -136,9 +183,15 @@ Target minggu 3: upload, konfirmasi, koreksi, simpan tanpa duplikat. Model final
 
 ### W4-03 Layar Perlu diganti dan pelunasan
 - Modul: RMB. Estimasi: 3 jam. Dependensi: W1-05, W1-04.
-- Deskripsi: Daftar piutang per pihak, net, pelunasan satuan dan massal (R7 sampai R9) membuat transaksi transfer, pencocokan bukti transfer (subset sum atas piutang pending) memakai service OCR.
-- AC: contoh pelunasan massal di docs/02 menghasilkan satu transfer Rp 50.000 dan dua piutang settled; partial bekerja; undo mengembalikan status; bukti transfer menyarankan kombinasi benar pada dua sampel uji.
+- Deskripsi: Daftar piutang per pihak, net, pelunasan satuan dan massal (R7 sampai R9) membuat transaksi transfer, dan undo. Pencocokan bukti transfer dipisah ke W4-03b.
+- AC: contoh pelunasan massal di docs/02 menghasilkan satu transfer Rp 50.000 dan dua piutang settled; partial bekerja; undo mengembalikan status.
 - Rujukan: docs/02 R7 sampai R9, docs/05 flow.
+
+### W4-03b Pencocokan bukti transfer (BOLEH DITUNDA, baru, D-024)
+- Modul: RMB. Estimasi: 2 jam. Dependensi: W4-03, W3-03.
+- Deskripsi: US-RMB-4. Ekstrak nominal dari bukti transfer lewat service OCR dan sarankan kombinasi piutang pending (subset sum). Dipisah dari W4-03 agar pelunasan inti tidak tertunda. Bila tidak sempat, masuk bulan 2.
+- AC: bukti transfer menyarankan kombinasi benar pada dua sampel uji; pengguna menyetujui sebelum status berubah.
+- Rujukan: docs/02 R8, docs/06, docs/08.
 
 ### W4-04 Dashboard dasar dan recap bulanan
 - Modul: SYS/BRG. Estimasi: 2 jam. Dependensi: W2-05, W4-02.
@@ -162,6 +215,20 @@ Target minggu 3: upload, konfirmasi, koreksi, simpan tanpa duplikat. Model final
 - Deskripsi: Pakai app untuk kehidupan nyata, catat temuan di backlog bulan 2, hitung metrik PRD (persentase transaksi lewat scan/input cepat).
 - AC: minimal 4 hari berturut-turut tercatat; temuan masuk daftar di bawah.
 
+### W4-08 Share-target PWA (BOLEH DITUNDA, baru, D-024)
+- Modul: SCN. Estimasi: 1,5 jam. Dependensi: W3-05.
+- Deskripsi: Manifest `share_target` supaya screenshot dari galeri Android bisa dibagikan langsung ke layar Scan. Ini yang membuat scan benar-benar satu tap. Kandidat pertama di bulan 2 bila tidak sempat di M3. Perlu diuji di Android dengan PWA terpasang.
+- AC: membagikan gambar dari galeri membuka Scan dengan gambar terisi; fallback tombol unggah tetap ada.
+- Rujukan: docs/01 prinsip 1, docs/06.
+
+## Login Google (pasca MVP, M5)
+
+### G-01 Login Google dengan allowlist email (baru, D-026)
+- Modul: SYS. Estimasi: 2 sampai 3 jam. Dependensi: M4.
+- Deskripsi: OAuth Google dengan library kecil (misalnya Arctic), tanpa Auth.js karena bentrok dengan sistem sesi yang ada. Hanya email dalam allowlist (email pemilik) yang boleh masuk, email lain ditolak tanpa membuat user. Password tetap menjadi cadangan. Migrasi membuat `user.password_hash` opsional bila belum dan menyimpan tautan akun Google; butuh persetujuan pemilik. Setup OAuth client di Google Cloud dilakukan pemilik. Catat dependency di docs/09. Tidak ada halaman registrasi publik.
+- AC: hanya email di allowlist yang bisa masuk; login password tetap bekerja; sesi memakai tabel `session` yang ada; redirect URI memakai domain tunnel HTTPS.
+- Rujukan: docs/03 bagian 6, D-022, D-026.
+
 ## Backlog bulan 2 (diurutkan prioritas)
 
 | Prioritas | Item | Alasan |
@@ -180,6 +247,46 @@ Target minggu 3: upload, konfirmasi, koreksi, simpan tanpa duplikat. Model final
 | 12 | Local-first penuh, PIN/biometrik (bila belum), app native Android | Q-013 |
 | 13 | Mode amplop, rollover budget | |
 | 14 | Throwback, rekomendasi acak lengkap, insight tempat | |
+| 15 | Pencocokan bukti transfer (W4-03b) dan share-target PWA (W4-08), bila belum selesai di M3 | Menutup jalur input cepat |
+| 16 | Login Google dengan allowlist (G-01) | Kenyamanan login di HP |
+| 17 | Modul Kesehatan (docs/12), tahap 1 lalu tahap 2 | D-023 |
+| 18 | Keuangan lanjutan (F-01 sampai F-13, M9) | D-028. Menjabarkan butir 2, 3, 4, 8, 10, dan 13 di atas menjadi task bernomor |
+
+## Keuangan lanjutan (pasca MVP, M9, D-028)
+
+Dikerjakan setelah rilis pribadi (W4-06 dan W4-07 selesai), dan idealnya setelah temuan pemakaian nyata masuk backlog supaya urutan bisa disesuaikan. Total estimasi sekitar 47 jam, kurang lebih empat minggu pada kapasitas 11 jam per minggu. Semua migrasi baru butuh persetujuan pemilik sebelum diterapkan. Semua fitur mengikuti prinsip yang sama dengan MVP: uang integer, double-entry (R1), tidak ada data ke pihak ketiga, dan hasil otomatis selalu lewat konfirmasi.
+
+Task di bagian ini menggantikan butir backlog bulan 2 nomor 2, 3, 4, 8, 10, dan 13 (lihat catatan di tabel backlog bulan 2).
+
+### M9a: Input dan kewajiban (sekitar 21,5 jam)
+
+| ID | Judul | Estimasi | Dependensi | AC singkat |
+|---|---|---|---|---|
+| F-01 | Import mutasi bank (CSV, lalu PDF) dengan pratinjau | 5 jam | W3-06 | pemetaan kolom per bank tersimpan; baris yang sudah ada ditandai duplikat memakai logika docs/06 bagian 4; tidak ada simpan tanpa konfirmasi; impor ulang file yang sama tidak menggandakan data |
+| F-02 | Rekonsiliasi akun | 3 jam | W1-04 | pengguna memasukkan saldo bank asli, selisih terhitung, dan app menawarkan penyesuaian sebagai transaksi bertanda `adjustment` yang tidak masuk laporan pengeluaran; riwayat rekonsiliasi tersimpan |
+| F-03 | Tagihan, langganan, cicilan, dan kalender jatuh tempo | 5 jam | W1-05 | jadwal dengan tanggal jatuh tempo dan status (belum, lunas, lewat); membayar tagihan membuat transaksi tertaut; tampil di kalender dan di dashboard; cicilan melacak sisa tenor |
+| F-04 | Kartu kredit: tanggal cetak, jatuh tempo, pembayaran minimal | 3 jam | F-03 | tagihan kartu terhitung dari transaksi periode cetak; pembayaran kartu adalah transfer (bukan pengeluaran); pengingat jatuh tempo tampil |
+| F-05 | Pinjaman dan utang umum dengan jadwal | 3 jam | F-03 | pokok dan bunga dicatat terpisah; angsuran membuat transfer dan beban bunga; sisa pokok benar pada data uji |
+| F-06 | Transaksi berulang dan template lanjutan | 2,5 jam | W1-08 | aturan berulang (harian, mingguan, bulanan) menyiapkan draft yang harus dikonfirmasi, bukan simpan otomatis; lewatkan atau tunda satu kemunculan tanpa mengubah aturan |
+
+### M9b: Perencanaan dan aset (sekitar 12 jam)
+
+| ID | Judul | Estimasi | Dependensi | AC singkat |
+|---|---|---|---|---|
+| F-07 | Goals tabungan dan dana darurat | 3 jam | W1-04 | target nominal dan tanggal; progres dari akun atau alokasi; dana darurat menampilkan cukup untuk berapa bulan pengeluaran rata-rata; alokasi manual dulu, otomatis menyusul |
+| F-08 | Akun aset (emas, reksa dana, saham) dan net worth dari waktu ke waktu | 6 jam | W1-04 | nilai aset diisi manual atau dari harga yang dimasukkan pengguna, tanpa layanan pihak ketiga; snapshot net worth bulanan; grafik tren; akun aset tidak mencampuri pengeluaran |
+| F-09 | Forecast arus kas | 3 jam | F-03, F-06 | proyeksi saldo 30 dan 90 hari dari tagihan, transaksi berulang, dan rata-rata historis; asumsi ditampilkan; hanya perkiraan dan diberi label demikian |
+
+### M9c: Analisis dan pelengkap (sekitar 13,5 jam)
+
+| ID | Judul | Estimasi | Dependensi | AC singkat |
+|---|---|---|---|---|
+| F-10 | Laporan lanjutan, tren, dan deteksi anomali | 4 jam | W4-04 | saving rate, laporan per pihak, per kategori, dan per tempat; kategori yang melonjak dibanding rata-rata tiga bulan ditandai dengan jumlah sampel; bahasa netral |
+| F-11 | Pencarian, filter, dan tag transaksi | 2,5 jam | W1-05 | cari menurut teks, rentang tanggal, nominal, akun, kategori, tag, dan pihak; hasil bisa diekspor CSV |
+| F-12 | Multi-currency (BOLEH DITUNDA) | 4 jam | W1-05 | mata uang per akun dan transaksi, kurs yang disimpan per transaksi, laporan dalam Rupiah; menutup Q-011 dan butuh persetujuan migrasi karena mengubah konvensi uang |
+| F-13 | Split lebih dari dua pihak (BOLEH DITUNDA) | 3 jam | W1-05, W4-03 | beberapa penanggung per item; piutang antar banyak pihak dan net tetap benar pada data uji |
+
+Prioritas bila waktu mepet: F-01, F-03, F-04, dan F-08 memberi nilai terbesar. F-12 dan F-13 hanya dikerjakan bila ada kebutuhan nyata.
 
 ## Modul Kesehatan (pasca MVP, tahap 1)
 
@@ -187,7 +294,7 @@ Dikerjakan setelah rilis pribadi (W4-06 dan W4-07 selesai). Spesifikasi: [12-HEA
 
 | ID | Judul | Estimasi | Dependensi | AC singkat |
 |---|---|---|---|---|
-| H-01 | Skema kesehatan dan migrasi, health_goal, seed preset | 3 jam | W4-06 | migrasi naik dan turun bersih; tabel mengikuti konvensi docs/02; Q-018 diputuskan |
+| H-01 | Skema kesehatan dan migrasi, health_goal, seed preset | 3 jam | W4-06 | migrasi naik dan turun bersih; tabel mengikuti konvensi docs/02; UUID PK buatan client dipakai sebagai kunci idempotency (Q-018, D-024) |
 | H-02 | Library gerakan dan template gym | 3 jam | H-01 | titik awal template bisa dipilih dan diedit; sesi bebas tanpa template |
 | H-03 | Log sesi gym, set, rest timer, prefill, PR | 4 jam | H-02 | satu set kurang dari 3 tap; prefill dari sesi terakhir; unit test PR dan 1RM |
 | H-04 | Quick log aktivitas non-gym | 1,5 jam | H-01 | selesai kurang dari 10 detik; dihitung hari aktif (H3) |
@@ -201,4 +308,4 @@ Tahap 2 (belum dijadwalkan, menunggu data): analisis pola, tombol Tidur dan Bang
 
 ## Catatan pembaruan (D-019, OCR CPU)
 
-Minggu 3: W3-02 menguji PP-OCR + parser dan Tesseract + parser (bukan VLM). W3-03 memakai PaddleOCR di service FastAPI. W3-04 diperluas menjadi pekerjaan utama: parser aturan untuk merchant, tanggal, total, referensi, dan item pada format GoPay, Dana, OVO, ShopeePay, m-banking, dan struk fisik. Estimasi W3-03 dan W3-04 naik sekitar 1 sampai 2 jam total (diterima, Q-010). Tambahan backlog bulan 2: decode QRIS dan share-target PWA.
+Minggu 3: W3-02 menguji PP-OCR + parser dan Tesseract + parser (bukan VLM). W3-03 memakai PaddleOCR di service FastAPI. W3-04 diperluas menjadi pekerjaan utama: parser aturan untuk merchant, tanggal, total, referensi, dan item pada format GoPay, Dana, OVO, ShopeePay, m-banking, dan struk fisik. Estimasi W3-03 dan W3-04 naik sekitar 1 sampai 2 jam total (diterima, Q-010). Direvisi lagi di D-024: W3-03 menjadi 3 jam dan W3-04 menjadi 6 jam. Tambahan backlog bulan 2: decode QRIS dan share-target PWA.

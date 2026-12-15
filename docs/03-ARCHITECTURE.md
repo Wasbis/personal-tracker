@@ -99,19 +99,22 @@ Cakupan MVP (ASUMSI Q-013): **offline-tolerant, bukan offline-first penuh.**
 - Service worker mem-cache app shell dan aset, jadi app terbuka tanpa sinyal.
 - Data baca terakhir (akun, kategori, daftar tempat) di-cache di IndexedDB untuk tampilan baca-saja saat offline.
 - **Outbox** untuk aksi tulis cepat: buat transaksi manual, buat kunjungan, tambah catatan. Client membuat UUID sendiri dan menaruh aksi di outbox. Saat online, outbox dikirim berurutan ke endpoint dengan header `Idempotency-Key` (UUID aksi). Server menolak duplikat.
+- **Antarmuka tulis (D-025):** logika bisnis ada di `lib/`. Jalur tulis yang dipakai outbox dan upload scan diekspos sebagai route handler dengan `Idempotency-Key`. Layar biasa (login, pengaturan, form online) boleh memakai server action yang memanggil layanan `lib/` yang sama. UUID primary key buatan client sudah menjadi kunci idempotency untuk data baru.
 - Scan dan upload foto membutuhkan online (butuh server OCR). Foto bisa diantrekan di outbox dan diproses saat online.
 - Konflik: satu pengguna, jadi strategi **last-write-wins berdasarkan `updated_at`** untuk edit. Transaksi bersifat append-mostly. Edit transaksi yang menyentuh ledger hanya online.
 - Local-first penuh (seperti Actual Budget) ditunda. Bila nanti dibutuhkan, kandidat: PowerSync atau ElectricSQL, dicatat sebagai keputusan baru.
 
 ## 6. Autentikasi single-user
 
-- Satu baris `user`, dibuat lewat skrip seed (tidak ada halaman registrasi publik).
-- Password di-hash argon2id. Sesi: cookie `HttpOnly`, `Secure`, `SameSite=Lax`, sesi server di tabel `session` (masa berlaku 30 hari, geser).
+- Satu baris `user`, dibuat lewat skrip `npm run user:create` (tidak ada halaman registrasi publik dan tidak akan dibuat, D-026).
+- Password di-hash argon2id. Sesi: cookie `HttpOnly`, `Secure`, `SameSite=Lax`, sesi server di tabel `session` (masa berlaku tetap 30 hari, tidak geser, lihat D-022).
 - Rate limit login (5 percobaan per 15 menit) dan lockout sementara.
-- Lapisan kedua opsional: PIN aplikasi di sisi client (kunci layar saat app dibuka ulang). Termasuk kandidat dipotong bila waktu mepet. WebAuthn/passkey masuk bulan 2.
+- Lapisan kedua opsional: PIN aplikasi di sisi client (kunci layar saat app dibuka ulang). Termasuk kandidat dipotong bila waktu mepet. WebAuthn/passkey masuk bulan 2. Login Google dengan allowlist email (G-01, D-026) juga pasca MVP, dengan password tetap sebagai cadangan.
 - Akses jaringan: lihat bagian deployment (tidak diekspos publik tanpa HTTPS dan auth).
 
 ## 7. Deployment dan lokasi inferensi
+
+Catatan yang berlaku (D-019, D-020): server terukur adalah Fedora CPU-only tanpa GPU, jadi baris "GPU 12 GB" di tabel berikut tidak dipakai di MVP dan dipertahankan hanya sebagai rujukan opsi. Deploy awal dilakukan di akhir M0 (W1-07), bukan di minggu 4.
 
 | Opsi | Kelebihan | Kekurangan |
 |---|---|---|
@@ -171,20 +174,20 @@ Prinsip: logika domain (ledger, reimbursement, duplikat, skor) berupa fungsi mur
 |---|---|---|
 | Next.js (App Router) + React + TypeScript | App | Dikuasai, ekosistem PWA |
 | Tailwind CSS + shadcn/ui (Radix) | UI | Cepat, selaras dengan token di docs/04 |
-| Serwist | Service worker/PWA | Penerus next-pwa, aktif dipelihara |
+| Service worker tulis tangan (`public/sw.js`) | Fallback offline dan cache aset | Dipilih di D-022. Serwist dipertimbangkan lagi saat outbox dibangun |
 | idb | IndexedDB | API kecil |
 | Drizzle ORM + drizzle-kit | DB + migrasi | Tipe ketat, SQL jelas |
 | PostgreSQL 16 | DB | Constraint, trigger, jsonb |
 | Zod | Validasi | Kontrak request/response |
 | TanStack Query | Cache data client | Sinkron dengan outbox |
-| argon2 (node) | Hash password | Standar |
+| @node-rs/argon2 | Hash password | Standar, dipilih di D-022 |
 | GSAP + @gsap/react | Animasi UI | Dipilih pemilik, aturan di D-018 |
 | Recharts | Grafik | Cukup untuk dashboard dasar |
 | Leaflet + OpenStreetMap | Peta | Tanpa API key berbayar. Tile dari server pihak ketiga hanya mengirim koordinat tile, bukan data keuangan |
 | sharp | Thumbnail gambar, phash | Cepat |
 | Vitest + Playwright | Test | Unit dan e2e |
 | FastAPI + Pydantic | Service OCR | Dikuasai, skema ketat |
-| PaddleOCR / transformers / llama.cpp | OCR/VLM | Kandidat, diputuskan minggu 3 |
+| PaddleOCR (PP-OCR) + parser aturan | OCR | Dipilih di D-019, Tesseract sebagai pembanding. VLM hanya opsi masa depan |
 | rapidfuzz (Python) atau fastest-levenshtein (TS) | Fuzzy match | Duplikat dan merchant |
 
 Menambah dependency besar di luar daftar ini butuh catatan di [09-DECISIONS.md](09-DECISIONS.md).
@@ -196,7 +199,7 @@ MVP: jarak **garis lurus (Haversine)** dari tiap origin_point, ditambah estimasi
 ## 12. Keputusan yang masih perlu konfirmasi pemilik
 
 1. (Selesai) Opsi A Next.js dipilih pemilik (Q-004).
-2. Lokasi inferensi dan hosting: PC Fedora vs home server vs VPS (Q-005, Q-008).
+2. (Selesai) Lokasi inferensi dan hosting: server Fedora CPU-only dengan Docker Compose (D-019, D-020).
 3. Cakupan offline: outbox cukup atau local-first penuh (Q-013).
 4. (Selesai) Akses dari HP: Cloudflare Tunnel (Q-008).
 
