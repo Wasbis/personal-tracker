@@ -24,7 +24,7 @@ beforeAll(async () => {
   await migrate(pg, { migrationsFolder: path.resolve(import.meta.dirname, "../../../drizzle") });
   const [u] = await pg
     .insert(schema.user)
-    .values({ email: "abid@example.com", passwordHash: await hashPassword("correct horse battery") })
+    .values({ username: "abid", email: "abid@example.com", passwordHash: await hashPassword("correct horse battery") })
     .returning();
   userId = u.id;
 }, 60_000);
@@ -48,7 +48,7 @@ describe("session", () => {
     const rows = await pg.select().from(schema.session);
     expect(rows.some((r) => r.id === token)).toBe(false);
     expect(rows.some((r) => r.id === hashToken(token))).toBe(true);
-    expect(await validateSession(db, token)).toMatchObject({ id: userId, email: "abid@example.com" });
+    expect(await validateSession(db, token)).toMatchObject({ id: userId, username: "abid", email: "abid@example.com" });
   });
 
   it("rejects unknown, missing and expired tokens", async () => {

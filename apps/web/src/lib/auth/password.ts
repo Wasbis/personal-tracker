@@ -1,6 +1,6 @@
 import { hash, verify } from "@node-rs/argon2";
 
-export const MIN_PASSWORD_LENGTH = 10;
+export const MIN_PASSWORD_LENGTH = 8;
 
 /** argon2id hash (library default algorithm). */
 export function hashPassword(password: string): Promise<string> {
@@ -15,7 +15,7 @@ export async function verifyPassword(passwordHash: string, password: string): Pr
   }
 }
 
-// Used to spend comparable time when the email is unknown (avoids revealing which emails exist).
+// Used to spend comparable time when the username is unknown (avoids revealing which usernames exist).
 let dummyHash: Promise<string> | undefined;
 export function verifyAgainstDummy(password: string): Promise<boolean> {
   dummyHash ??= hash("dummy-password-for-timing");

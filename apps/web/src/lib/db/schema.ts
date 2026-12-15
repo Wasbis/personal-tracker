@@ -47,6 +47,7 @@ const coord = (name: string) => numeric(name, { precision: 9, scale: 6, mode: "n
 
 export const user = pgTable("user", {
   id: id(),
+  username: text("username").notNull().unique(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   timezone: text("timezone").notNull().default("Asia/Jakarta"),

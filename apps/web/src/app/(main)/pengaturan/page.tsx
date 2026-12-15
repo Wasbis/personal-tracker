@@ -16,7 +16,7 @@ export default async function PengaturanPage() {
 
   return (
     <>
-      <PageHeader title="Pengaturan" subtitle={user?.email} />
+      <PageHeader title="Pengaturan" subtitle={user?.username} />
 
       <section className="mb-4 flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
         <h2 className="font-semibold">Tampilan</h2>

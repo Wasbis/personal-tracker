@@ -14,20 +14,20 @@ import { user } from "@/lib/db/schema";
 export type LoginState = { error?: string };
 
 const credentials = z.object({
-  email: z.string().trim().toLowerCase().email(),
+  username: z.string().trim().toLowerCase().min(1).max(50),
   password: z.string().min(1).max(200),
 });
 
-const GENERIC_ERROR = "Email atau password salah.";
+const GENERIC_ERROR = "Username atau password salah.";
 
 export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  const parsed = credentials.safeParse({ email: formData.get("email"), password: formData.get("password") });
+  const parsed = credentials.safeParse({ username: formData.get("username"), password: formData.get("password") });
   if (!parsed.success) return { error: GENERIC_ERROR };
-  const { email, password } = parsed.data;
+  const { username, password } = parsed.data;
 
   const h = await headers();
   const ip = h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  const key = `${ip}|${email}`;
+  const key = `${ip}|${username}`;
 
   const gate = loginLimiter.check(key);
   if (!gate.allowed) {
@@ -36,7 +36,7 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   }
 
   const db = getDb() as unknown as Db;
-  const [found] = await db.select().from(user).where(eq(user.email, email)).limit(1);
+  const [found] = await db.select().from(user).where(eq(user.username, username)).limit(1);
   const ok = found ? await verifyPassword(found.passwordHash, password) : await verifyAgainstDummy(password);
   if (!found || !ok) {
     loginLimiter.recordFailure(key);

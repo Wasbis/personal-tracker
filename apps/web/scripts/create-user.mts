@@ -1,5 +1,6 @@
-// CLI: `npm run user:create -- you@example.com` then type the password (hidden).
-// Single-user app: creates the one user, or resets the password if the same email already exists.
+// CLI: `npm run user:create -- <username> <email>` then type the password (hidden).
+// Login uses the username; the email is kept for registration and later Google login (G-01).
+// Single-user app: creates the one user, or resets the password if the same username already exists.
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import readline from "node:readline";
@@ -48,9 +49,12 @@ function askHidden(question: string): Promise<string> {
   });
 }
 
-const email = process.argv[2]?.trim().toLowerCase();
+const username = process.argv[2]?.trim().toLowerCase();
+const email = process.argv[3]?.trim().toLowerCase();
 const url = process.env.DATABASE_URL;
-if (!email || !email.includes("@")) throw new Error("usage: npm run user:create -- you@example.com");
+const usage = "usage: npm run user:create -- <username> <email>";
+if (!username || !/^[a-z0-9._-]{3,30}$/.test(username)) throw new Error(`Username 3 sampai 30 karakter: huruf kecil, angka, titik, garis bawah, strip. ${usage}`);
+if (!email || !email.includes("@")) throw new Error(usage);
 if (!url) throw new Error("DATABASE_URL is not set");
 
 const fromEnv = process.env.NEW_USER_PASSWORD; // optional, for automation
@@ -65,14 +69,14 @@ try {
   const existing = await db.select().from(schema.user);
   const passwordHash = await hashPassword(password);
   if (existing.length === 0) {
-    await db.insert(schema.user).values({ email, passwordHash });
-    console.log(`User dibuat: ${email}`);
-  } else if (existing[0].email === email) {
-    await db.update(schema.user).set({ passwordHash, updatedAt: new Date() }).where(eq(schema.user.id, existing[0].id));
+    await db.insert(schema.user).values({ username, email, passwordHash });
+    console.log(`User dibuat: ${username} (${email})`);
+  } else if (existing[0].username === username) {
+    await db.update(schema.user).set({ email, passwordHash, updatedAt: new Date() }).where(eq(schema.user.id, existing[0].id));
     await db.delete(schema.session).where(eq(schema.session.userId, existing[0].id));
-    console.log(`Password diubah untuk ${email}. Semua sesi lama dicabut.`);
+    console.log(`Password diubah untuk ${username}. Semua sesi lama dicabut.`);
   } else {
-    throw new Error(`Aplikasi ini single-user. User yang ada: ${existing[0].email}`);
+    throw new Error(`Aplikasi ini single-user. User yang ada: ${existing[0].username}`);
   }
 } finally {
   await pool.end();

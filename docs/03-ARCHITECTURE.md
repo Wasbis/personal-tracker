@@ -106,7 +106,7 @@ Cakupan MVP (ASUMSI Q-013): **offline-tolerant, bukan offline-first penuh.**
 
 ## 6. Autentikasi single-user
 
-- Satu baris `user`, dibuat lewat skrip `npm run user:create` (tidak ada halaman registrasi publik dan tidak akan dibuat, D-026).
+- Satu baris `user`, dibuat lewat skrip `npm run user:create -- <username> <email>` (tidak ada halaman registrasi publik dan tidak akan dibuat, D-026).
 - Password di-hash argon2id. Sesi: cookie `HttpOnly`, `Secure`, `SameSite=Lax`, sesi server di tabel `session` (masa berlaku tetap 30 hari, tidak geser, lihat D-022).
 - Rate limit login (5 percobaan per 15 menit) dan lockout sementara.
 - Lapisan kedua opsional: PIN aplikasi di sisi client (kunci layar saat app dibuka ulang). Termasuk kandidat dipotong bila waktu mepet. WebAuthn/passkey masuk bulan 2. Login Google dengan allowlist email (G-01, D-026) juga pasca MVP, dengan password tetap sebagai cadangan.

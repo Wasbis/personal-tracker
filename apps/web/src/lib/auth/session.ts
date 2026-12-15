@@ -7,7 +7,7 @@ import { session, user } from "@/lib/db/schema";
 export const SESSION_COOKIE = "jejak_session";
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // fixed 30 days (D-022)
 
-export type SessionUser = { id: string; email: string; timezone: string };
+export type SessionUser = { id: string; username: string; email: string; timezone: string };
 
 export function hashToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
@@ -31,7 +31,7 @@ export async function validateSession(
 ): Promise<SessionUser | null> {
   if (!token) return null;
   const rows = await db
-    .select({ id: user.id, email: user.email, timezone: user.timezone })
+    .select({ id: user.id, username: user.username, email: user.email, timezone: user.timezone })
     .from(session)
     .innerJoin(user, eq(user.id, session.userId))
     .where(and(eq(session.id, hashToken(token)), gt(session.expiresAt, now)))

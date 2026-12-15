@@ -11,11 +11,14 @@ export function LoginForm() {
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1.5 text-sm text-ink-muted">
-        Email
+        Username
         <input
-          name="email"
-          type="email"
+          name="username"
+          type="text"
           autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           required
           className="h-12 rounded-sm border border-border bg-surface px-4 text-base text-ink"
         />

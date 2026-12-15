@@ -50,7 +50,7 @@ Run from `apps/web` unless noted. Package manager: npm.
 - Typecheck: `npm run typecheck`
 - Lint: `npm run lint`
 - Build: `npm run build`
-- Create the login user (once): `npm run user:create -- you@example.com`
+- Create the login user (once): `npm run user:create -- <username> <email>`
 - Regenerate PWA icons: `npm run icons`
 - DB migrate: `npm run db:migrate` (needs DATABASE_URL in root .env), seed: `npm run db:seed`, new migration after schema change: `npm run db:generate`
 - OCR service: TODO (W3-03)
