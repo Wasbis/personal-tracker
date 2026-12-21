@@ -20,8 +20,8 @@ function caretAfter(formatted: string, digitsBefore: number): number {
 }
 
 /** Text field for Rupiah amounts. Shows dot thousands while typing ("30.000.000"), submits the shown text. */
-export function MoneyInput({ value, onValueChange, className, ...rest }: Props) {
-  const [inner, setInner] = useState("");
+export function MoneyInput({ value, onValueChange, className, defaultValue, ...rest }: Props) {
+  const [inner, setInner] = useState(() => formatMoneyInput(String(defaultValue ?? "")));
   const shown = value ?? inner;
   const ref = useRef<HTMLInputElement>(null);
   const caret = useRef<number | null>(null);

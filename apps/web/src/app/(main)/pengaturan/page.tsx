@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { PageHeader } from "@/components/ui/page-header";
 import { APP_NAME } from "@/config/app";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -38,6 +39,16 @@ export default async function PengaturanPage() {
             </button>
           ))}
         </form>
+      </section>
+
+      <section className="mb-4 flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
+        <h2 className="font-semibold">Tempat</h2>
+        <Link href="/pengaturan/review" className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-medium">
+          Parameter review
+        </Link>
+        <Link href="/tempat/asal" className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-medium">
+          Titik asal untuk jarak
+        </Link>
       </section>
 
       <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">

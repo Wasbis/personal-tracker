@@ -99,31 +99,31 @@ Target minggu 1: bisa login, buat akun, catat transaksi manual dan cepat, saldo 
 
 ## Minggu 2 (16 sampai 22 Nov): Tempat dan budget
 
-### W2-01 CRUD tempat
+### W2-01 CRUD tempat (SELESAI, lihat D-032)
 - Modul: PLC. Estimasi: 2 jam. Dependensi: W1-03.
 - Deskripsi: Form dan daftar tempat (kategori, tag, alamat, koordinat, maps_url, jam buka, range harga, status, alasan, sumber), filter dan sort dasar, wishlist (prioritas, estimasi biaya).
 - AC: status hanya empat nilai; tag tersimpan; filter status dan kategori berjalan.
 - Rujukan: docs/02 place, place_tag, wishlist_plan; docs/08 Tempat.
 
-### W2-02 Visit log
+### W2-02 Visit log (SELESAI, lihat D-032; belum dicoba di HP)
 - Modul: PLC/BRG. Estimasi: 3 jam. Dependensi: W2-01, W1-05.
 - Deskripsi: Form visit sesuai wireframe docs/05 (tanggal, jam, tujuan, teman, multi foto, menu, catatan), unggah lampiran, opsi buat transaksi (sheet) yang menautkan `visit.transaction_id`.
 - AC: satu tempat banyak visit; foto tersimpan dan tampil; membuat transaksi dari visit menautkan keduanya; status tempat otomatis menjadi visited.
 - Rujukan: docs/05 wireframe visit log; docs/02 R11.
 
-### W2-03 Review berparameter dan skor berbobot
+### W2-03 Review berparameter dan skor berbobot (SELESAI, lihat D-032)
 - Modul: PLC. Estimasi: 2 jam. Dependensi: W2-02.
 - Deskripsi: Pengaturan parameter dan bobot, form review (skor 1 sampai 5), weighted_score (R12) dengan weight_snapshot, pro dan kontra, "cocok buat", skor X terpisah dan tampilan perbandingan.
 - AC: skor total sesuai rumus; ubah bobot tidak mengubah review lama; perbandingan Abid vs X tampil di detail tempat.
 - Rujukan: docs/02 R12.
 
-### W2-04 Titik asal dan hitung jarak
+### W2-04 Titik asal dan hitung jarak (SEBAGIAN: jarak, filter, dan urutan selesai; peta Leaflet ditunda, lihat D-032)
 - Modul: PLC. Estimasi: 2 jam. Dependensi: W2-01.
 - Deskripsi: CRUD origin_point, Haversine dan estimasi waktu (Q-012), jarak dari tiap titik di daftar dan detail, filter dan sort terdekat, tampilan peta Leaflet dengan pin per status.
 - AC: jarak teruji dengan dua koordinat yang diketahui (toleransi 1 persen); filter terdekat benar; pin berwarna sesuai token status.
 - Rujukan: docs/03 bagian 11.
 
-### W2-05 Budget bulanan dan progres
+### W2-05 Budget bulanan dan progres (SELESAI, lihat D-032)
 - Modul: BUD. Estimasi: 2 jam. Dependensi: W1-05.
 - Deskripsi: Budget per kategori dan total per bulan, progres, sisa, sisa per hari, perhitungan porsi Abid (R13) dengan pengaturan persentase bersama.
 - AC: pengeluaran bersama dihitung sesuai pengaturan; transfer tidak masuk; sisa per hari = sisa / hari tersisa (min 1).

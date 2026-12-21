@@ -14,6 +14,10 @@ loadEnvConfig(
 const nextConfig: NextConfig = {
   /* config options here */
   output: "standalone",
+  experimental: {
+    // Visit photos arrive through a Server Action. Browsers shrink them first (photo-field.tsx), 6 photos fit easily.
+    serverActions: { bodySizeLimit: "12mb" },
+  },
   turbopack: {
     rules: {
       "*.css": {
