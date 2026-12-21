@@ -2,9 +2,20 @@
 
 Layanan baca gambar untuk scan struk dan screenshot (docs/06). Hanya membaca: menerima gambar, mengembalikan JSON sesuai skema. Validasi, deteksi duplikat, dan keputusan lain ada di aplikasi web. Tanpa database, tanpa menyimpan gambar, tanpa mencatat isi gambar atau teks ke log.
 
-Status: kerangka dan parser aturan (W3-03 awal, W3-04). Engine OCR belum diisi:
-- `app/engines/paddle.py` dan `tesseract.py` dilengkapi di W3-02 setelah model dipilih.
+Status: kerangka, parser aturan, dan dua engine (W3-02 sampai W3-04, D-038). Engine terpilih ditentukan setelah uji pada sampel asli:
+- `rapidocr` (utama) dan `tesseract` (pembanding) sudah berfungsi. `paddle` hanya cangkang, dicadangkan.
 - `app/parser.py` (dengan `rupiah.py` dan `dates.py`) sudah mengisi merchant, tanggal, total, pajak, service, diskon, subtotal, metode bayar, referensi, pihak lawan, arah, dan item struk sederhana. Ditulis berdasarkan format umum dan diuji dengan teks contoh buatan, **belum diukur pada sampel asli**.
+
+## Engine
+
+| Engine | Pasang | Perkiraan beban (sampel buatan, 2 inti laptop i7) |
+|---|---|---|
+| `rapidocr` | `pip install -e ".[rapidocr]"` | median 1,6 detik, memori puncak sekitar 530 MB |
+| `tesseract` | `pip install -e ".[tesseract]"` dan program `tesseract` dengan data bahasa `ind` (Fedora: `dnf install tesseract tesseract-langpack-ind`) | median 0,2 detik, memori puncak sekitar 105 MB |
+
+Angka di atas dari data buatan yang bersih dan di mesin yang jauh lebih cepat dari server. Waktu di i5-7500 dan akurasi pada struk asli harus diukur ulang.
+
+Data buatan untuk menguji alur utuh tanpa sampel asli: `python -m eval.synthetic /tmp/sintetis` lalu `python -m eval.run_eval run --engine rapidocr --samples /tmp/sintetis`. Jangan taruh hasilnya di `data/ocr-samples`. Meniru server: awali dengan `taskset -c 0,1`.
 
 ## Menjalankan
 

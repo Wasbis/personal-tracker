@@ -12,7 +12,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Engines are chosen in W3-02 (D-019). Install only the winner on the server.
+# Engines are chosen in W3-02 (D-019, D-038). Install only the winner on the server.
+rapidocr = ["rapidocr>=3", "onnxruntime>=1.18"]
 paddle = ["paddleocr", "paddlepaddle"]
 tesseract = ["pytesseract"]
 dev = ["pytest>=8", "httpx>=0.27"]
