@@ -10,96 +10,81 @@ Status: Draft. Ringkasan untuk AI coding tool ada di [DESIGN.md](../DESIGN.md). 
 | B. Bersih dan serius (aplikasi finansial) | Putih/abu dingin, biru-hijau, minim dekorasi | Netral dingin | Sans geometris | Terasa dingin untuk sisi tempat dan review |
 | C. Playful berwarna | Warna jenuh, ilustrasi, bentuk bulat besar | Cerah multi-warna | Rounded sans | Warna semantik uang bisa bertabrakan dengan dekorasi |
 
-**Default (diperbarui berdasarkan referensi dari pemilik): Arah D, "Neon gelap + kartu pastel"**, turunan dari Arah C dengan disiplin angka dari Arah B.
-- **Mode gelap (utama):** latar hampir hitam, kartu abu sangat gelap, satu aksen lime neon untuk elemen aktif (tab aktif berbentuk pill dengan label, tombol utama, hari terpilih, chip aktif). Kartu besar dengan radius besar, ilustrasi data besar di tengah (donat/gelombang), daftar pengaturan berbaris dengan ikon bulat.
-- **Mode terang:** latar abu-putih, kartu pastel besar berwarna (peach, kuning, lilac, mint, sky) dengan angka besar tebal, FAB bulat di tengah navigasi, bottom sheet putih besar, tombol utama oranye penuh lebar.
-- Disiplin uang: aksen lime dan warna pastel adalah dekorasi dan penanda aktif, **tidak pernah** dipakai sebagai makna income/expense. Makna uang hanya lewat token semantik.
-- Alasan: pemilik menyukai gaya ini (referensi di bagian 9), dan cocok untuk pemakaian harian di HP. Arah A (cozy) tetap tercatat sebagai alternatif; karena semua warna adalah token, berpindah arah cukup mengganti nilai token (Q-002).
+**Default (diganti, D-038): Arah E, "Fintech ungu bersih"**, mengikuti referensi E-Wallet di `design-reference/` (bagian 9). Menggantikan Arah D (neon gelap + kartu pastel, D-015). Arah D, A, B, dan C tetap tercatat sebagai alternatif; karena semua warna adalah token, berpindah arah cukup mengganti nilai token.
+- **Mode terang (default):** latar putih, satu aksen ungu `#6F12F6` untuk tombol utama, tab aktif, dan penanda aktif. Header hero bergradient ungu tua (`#1C0044` ke `#4C00BB`) berisi saldo besar, kartu aksi cepat putih melayang di atasnya, lalu konten di lembar putih bersudut atas 32. Kartu putih bergaris tipis atau bayangan lembut, tombol utama bergradient ungu, bottom sheet putih besar.
+- **Mode gelap (turunan):** latar ungu sangat tua `#0E0023`, permukaan `#1A0A38`, aksen ungu muda `#B48CFF` dengan teks gelap di atasnya. Referensi tidak punya mode gelap, jadi ini turunan kami; bayangan diganti border dan bayangan hitam.
+- Disiplin uang: ungu dan warna pastel adalah dekorasi dan penanda aktif, **tidak pernah** dipakai sebagai makna income/expense. Makna uang hanya lewat token semantik. Status tempat "wishlist" memakai ungu kebiruan `--place-wishlist`; ia selalu disertai ikon dan teks sehingga tidak tertukar dengan ungu merek.
+- Alasan: pemilik memilih referensi E-Wallet sebagai basis design system (22 Des 2026). Dari referensi hanya App A (E-Wallet, Inter) yang dipakai. Font Montserrat dan kartu biru App B tidak dipakai (Inter saja); App B hanya memberi pola carousel kartu dan segmented control.
 
 ## 2. Design tokens
 
-Selaras dengan stack: Tailwind CSS v4 dengan CSS variables (shadcn/ui memakai pola yang sama). Nilai di bawah adalah titik awal, kontras WCAG AA (4,5:1 untuk teks) harus diverifikasi saat implementasi (TODO W1-03).
+Selaras dengan stack: Tailwind CSS v4 dengan CSS variables. Kontras WCAG AA (4,5:1 untuk teks) diuji otomatis oleh `tokens.test.ts`.
 
-### Warna (light, kartu pastel)
+### Warna (light, mode default)
+
+Nilai sebenarnya ada di `apps/web/src/app/globals.css`; bila beda, file itu menang. Kontras setiap pasangan diuji otomatis oleh `apps/web/src/app/tokens.test.ts`.
 
 ```css
 :root {
-  --bg: #F3F2EF;          /* abu-putih */
+  --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-2: #ECEAE6;
-  --border: #E0DDD7;
-  --ink: #1A1A1A;         /* teks utama */
-  --ink-muted: #5E5B56;
-  --primary: #EE7A14;     /* oranye, tombol utama dan FAB */
-  --primary-ink: #1A1A1A; /* teks gelap di atas oranye untuk kontras */
-  --focus: #1D5FA8;
+  --surface-2: #F7F5FA;   /* tile, chip, baris */
+  --input-bg: #F8F8FA;
+  --border: #E9E5EF;
+  --ink: #0E0023;         /* teks utama */
+  --ink-muted: #6A6673;   /* referensi memakai #8C8A8E (3,4:1), digelapkan agar lolos AA */
+  --primary: #6F12F6;     /* ungu, tombol utama, tab aktif, FAB */
+  --primary-ink: #FFFFFF;
+  --primary-deep: #1C0045;
+  --primary-soft: #F1E9FF; /* latar item terpilih, hover menu */
+  --focus: #6F12F6;
+
+  /* hero (selalu ungu tua, teksnya selalu terang) */
+  --hero-ink: #FFFFFF;
+  --hero-ink-muted: #E4DBF5;
+  --gradient-hero: linear-gradient(52deg, #1C0044 0%, #4C00BB 100%);
+  --gradient-cta: radial-gradient(ellipse at 50% 0, #A05CFD 0, transparent 70%), linear-gradient(180deg, #9954FC, #751CF8);
 
   /* kartu pastel dekoratif (bukan makna uang) */
-  --card-peach: #F9B27C;
-  --card-yellow: #F7DD72;
-  --card-lilac: #D9C4F5;
-  --card-mint: #BFEBB0;
-  --card-sky: #BBDDF7;
+  --card-peach: #F9B27C;  --card-yellow: #F7DD72;  --card-lilac: #D9C4F5;
+  --card-mint: #BFEBB0;   --card-sky: #BBDDF7;
 
   /* semantik uang */
-  --income: #1F7A4D;
-  --expense: #B3261E;
-  --transfer: #2F6690;
-  --owed-pending: #B26A00;
-  --owed-settled: #5B7F66;
+  --income: #1F7A4D;  --expense: #B3261E;  --transfer: #2F6690;
+  --owed-pending: #8F5400;  --owed-settled: #4F7259;
 
   /* status tempat */
-  --place-wishlist: #6D5BB5;
-  --place-visited: #1F7A4D;
-  --place-revisit: #C27A1A;
-  --place-blacklist: #6B6B6B;
+  --place-wishlist: #6D5BB5;  --place-visited: #1F7A4D;
+  --place-revisit: #9A5C08;   --place-blacklist: #6B6B6B;
 
   /* pihak */
-  --party-abid: #2F6FB0;
-  --party-x: #B8466D;
-  --party-shared: #5E8040;
+  --party-abid: #2F6FB0;  --party-x: #B8466D;  --party-shared: #4E6E35;
 
   /* feedback */
-  --warn: #B26A00;
-  --error: #B3261E;
-  --success: #1F7A4D;
+  --warn: #8F5400;  --error: #B3261E;  --success: #1F7A4D;
 }
 ```
 
-### Warna (dark, neon, mode utama)
+### Warna (dark, turunan)
 
 ```css
-:root[data-theme="dark"], .dark {
-  --bg: #0A0A0A;
-  --surface: #141414;
-  --surface-2: #1D1D1D;
-  --border: #2A2A2A;
-  --ink: #F5F5F5;
-  --ink-muted: #9C9C9C;
-  --primary: #C8F31D;     /* lime neon: tab aktif, tombol utama, hari terpilih */
-  --primary-ink: #0A0A0A;
-  --focus: #7DB2F0;
-  --card-peach: #3A2418;  /* di dark, kartu dekoratif lebih redup */
-  --card-yellow: #3A3418;
-  --card-lilac: #2B2340;
-  --card-mint: #1F3A24;
-  --card-sky: #1B2F40;
-  --income: #5BC48B;
-  --expense: #F07A70;
-  --transfer: #7FB3E0;
-  --owed-pending: #E5A94C;
-  --owed-settled: #8FB59A;
-  --place-wishlist: #A797E6;
-  --place-visited: #5BC48B;
-  --place-revisit: #E8A85A;
-  --place-blacklist: #A0A0A0;
-  --party-abid: #7DB2F0;
-  --party-x: #E98CAB;
-  --party-shared: #A3C77F;
+:root[data-theme="dark"] {
+  --bg: #0E0023;  --surface: #1A0A38;  --surface-2: #241048;  --input-bg: #241048;
+  --border: #34205A;
+  --ink: #F4F0FF;  --ink-muted: #B3A9C9;
+  --primary: #B48CFF;  --primary-ink: #0E0023;  --primary-soft: #2E1A5C;  --focus: #B48CFF;
+  --card-peach: #3A2418;  --card-yellow: #3A3418;  --card-lilac: #2B2340;
+  --card-mint: #1F3A24;   --card-sky: #1B2F40;
+  --income: #5BC48B;  --expense: #F07A70;  --transfer: #7FB3E0;
+  --owed-pending: #E5A94C;  --owed-settled: #8FB59A;
+  --place-wishlist: #A797E6;  --place-visited: #5BC48B;
+  --place-revisit: #E8A85A;   --place-blacklist: #A0A0A0;
+  --party-abid: #7DB2F0;  --party-x: #E98CAB;  --party-shared: #A3C77F;
+  --warn: #E5A94C;  --error: #F07A70;  --success: #5BC48B;
 }
 ```
 
-Default adalah mode gelap; Pengaturan menyediakan Gelap, Terang, atau Ikuti sistem.
+Default adalah mode terang (D-038); Pengaturan menyediakan Terang, Gelap, atau Ikuti sistem. Cookie lama bernilai `dark` tetap dihormati.
 
 ### Tipografi
 
@@ -108,12 +93,13 @@ Default adalah mode gelap; Pengaturan menyediakan Gelap, Terang, atau Ikuti sist
 - Skala (px/rem): 12 / 14 / 16 (base) / 18 / 22 / 28 / 36. Line-height 1,4 untuk isi, 1,2 untuk judul.
 - Ukuran teks isi minimal 16px di input (mencegah zoom otomatis iOS), 14px untuk keterangan sekunder.
 
-### Jarak, radius, bayangan
+### Jarak, radius, bayangan, gerak
 
-- Jarak: skala 4 px: 4, 8, 12, 16, 24, 32, 48.
-- Radius: sm 8, md 16 (kartu), lg 28 (kartu hero dan bottom sheet), full 999 (chip, pill tab aktif, FAB).
-- Navigasi bawah: kapsul melayang (pill) dengan ikon; tab aktif berubah menjadi pill berwarna `--primary` berisi ikon plus label. Tab Scan di tengah boleh berupa FAB bulat menonjol.
-- Bayangan: `--shadow-1: 0 1px 2px rgb(43 33 24 / 0.08)`, `--shadow-2: 0 6px 20px rgb(43 33 24 / 0.12)` (sheet). Di dark mode pakai border, bukan bayangan.
+- Jarak: skala 4 px: 4, 8, 12, 16, 24, 32, 48. Margin layar 24.
+- Radius (token Tailwind): `xs` 8, `sm` 12, `md` 18 (tombol, tile), `lg` 22 (kartu), `xl` 32 (sheet dan lembar hero), `input` 20, `full` 999 (chip, pill, FAB). Tombol ikon 15 mengikuti `sm` sampai `md`.
+- Navigasi bawah: bar putih menempel di dasar dengan lekukan di tengah dan FAB Scan bulat bergradient ungu menonjol. Susunan tab: Tempat, Keuangan, **Scan** (FAB), Perlu diganti, Pengaturan. Tab aktif berwarna `--primary` dengan ikon solid dan label. Ikon dan label wajib ada (warna bukan satu-satunya pembeda).
+- Bayangan: `shadow-float` (kartu aksi cepat), `shadow-card` (receipt), `shadow-cta` (tombol utama). Di dark mode bayangan hitam lebih pekat dan elemen tetap memakai border.
+- Gerak: easing `ease-soft` (`cubic-bezier(.2,.8,.2,1)`), durasi 150 ms (tekan, skala .95), 350 ms (transisi), 700 ms (kartu masuk). Semua mati bila `prefers-reduced-motion`.
 
 ## 3. Aturan warna semantik
 
@@ -200,7 +186,7 @@ Semua pesan dalam Bahasa Indonesia, nada ramah, tanpa menyalahkan pengguna.
 ## 8. Prinsip mobile-first
 
 - Area tap minimal 48x48 px, jarak antar target minimal 8 px.
-- Navigasi bawah (BottomNav), aksi utama dalam jangkauan jempol. FAB di kanan bawah di atas BottomNav.
+- Navigasi bawah (BottomNav), aksi utama dalam jangkauan jempol. FAB Scan menjadi bagian dari BottomNav di tengah.
 - Kontras teks minimal 4,5:1, teks besar 3:1. Ukuran teks isi 16px, hormati pengaturan ukuran font sistem.
 - Satu tangan: sheet dari bawah, bukan modal tengah.
 - Safe area (notch) dengan `env(safe-area-inset-*)`.
@@ -208,6 +194,24 @@ Semua pesan dalam Bahasa Indonesia, nada ramah, tanpa menyalahkan pengguna.
 - Target performa: interaksi terasa instan; skeleton, bukan spinner penuh layar.
 
 ## 9. Referensi visual dari pemilik
+
+### 9a. Basis aktif: E-Wallet (D-038)
+
+Berkas `design-reference/E-Wallet Mobile App_ Mockup & Spesifikasi/index.html` (mockup interaktif 375x812 beserta panel spesifikasi) adalah basis design system. Pemetaan ke Jejak:
+
+| Referensi | Layar Jejak |
+|---|---|
+| Home: hero gradient, saldo besar, kartu aksi cepat | `/keuangan`: saldo total dan aksi cepat (Catat, Scan, Transfer, Riwayat) |
+| Grid kategori dan carousel promo | Pintasan kategori atau tempat, dan kartu insight (sisa budget, Perlu diganti) |
+| Statistic: bar chart, dropdown rentang, dua kartu KPI | Laporan: pemasukan vs pengeluaran, Minggu, Bulan, Tahun |
+| Contact dan search | Pemilih akun, institusi, dan pihak |
+| Send Money dengan keypad | Input nominal transaksi |
+| Receipt dengan animasi centang | Layar transaksi tersimpan |
+| App B: carousel kartu dan segmented control | Carousel akun dan dompet, filter rentang dan status |
+
+Yang berbeda dari referensi dan sengaja: font Inter saja, area tap 48 (bukan 44), abu teks digelapkan untuk AA, mata uang Rupiah integer, layout responsif (bukan posisi absolut), dan state kosong, loading, dan error yang tidak ada di referensi dirancang dengan gaya yang sama.
+
+### 9b. Referensi lama (Arah D, tidak lagi aktif)
 
 Dua set referensi (aplikasi kesehatan, bukan keuangan, dipakai hanya untuk gaya):
 1. **Gelap neon:** latar hitam, kartu gelap berradius besar, aksen lime untuk elemen aktif, navigasi bawah kapsul dengan pill aktif berlabel, chip filter horizontal, strip tanggal mingguan dengan hari terpilih berwarna lime, visual data besar di tengah kartu, daftar pengaturan dengan ikon bulat dan chevron.
