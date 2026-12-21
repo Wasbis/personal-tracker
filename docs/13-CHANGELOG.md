@@ -6,6 +6,8 @@ Kolom Tipe: Ditambah, Diubah, Diperbaiki, Dihapus, Docs, Catatan. Kolom Rujukan:
 
 | Tanggal | Tipe | Perubahan | Rujukan |
 |---|---|---|---|
+| 2026-12-21 | Ditambah | Layanan `updateTransaction` (R6): ubah nominal, akun, kategori, dana siapa, ditanggung siapa, dan item dengan menulis ulang ledger, item, dan piutang dalam satu DB transaction. Ditolak bila sudah ada pelunasan (`SETTLEMENT_LOCKED`), jenis tidak bisa diganti, akun terarsip boleh dipertahankan. Layar ubah belum dibuat. 110 test lolos | W1-05 |
+| 2026-12-21 | Diperbaiki | Daftar transaksi: baris pemasukan kini menampilkan akun penerima (sebelumnya kosong) | W1-05 |
 | 2026-12-16 | Docs | Changelog tunggal dalam bentuk tabel dan aturan memperbaruinya di AGENTS.md (Definition of Done 6a) | b8cfdff |
 | 2026-12-16 | Docs | Jadwal ulang: rilis v0 tanpa scan sekitar 4 Jan 2027, lalu M2 dan M3. Keputusan D-029 sampai D-031 dicatat | D-030, 730502c |
 | 2026-12-16 | Ditambah | Fungsi murni `calculateReimbursements` (R4) dengan test lima skenario docs/02 | W1-05, D-030, 770ef10 |

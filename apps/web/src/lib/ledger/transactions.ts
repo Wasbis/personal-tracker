@@ -16,7 +16,7 @@ import {
 } from "@/lib/db/schema";
 import type { Db } from "@/lib/db/types";
 import { LedgerError } from "./errors";
-import { calculateReimbursements, type PartyCode } from "./reimbursement";
+import { calculateReimbursements, type PartyCode, type ReimbursementDraft } from "./reimbursement";
 
 const MAX_AMOUNT = 1_000_000_000_000;
 const amount = z.int().positive().max(MAX_AMOUNT);
@@ -67,125 +67,142 @@ export type CreatedTransaction = {
 
 const normalizeMerchant = (name: string) => name.toLowerCase().replace(/\s+/g, " ").trim();
 
+type Parsed = z.infer<typeof transactionSchema>;
+
+function parseInput(input: TransactionInput): Parsed {
+  const parsed = transactionSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new LedgerError(parsed.error.issues.some((i) => i.path[0] === "totalAmount") ? "INVALID_AMOUNT" : "INVALID_INPUT");
+  }
+  return parsed.data;
+}
+
+/** Pure math first (R3, R4): fails before touching the database. */
+function reimbursementDrafts(v: Parsed): ReimbursementDraft[] {
+  if (v.type !== "expense") return [];
+  const drafts = calculateReimbursements({
+    totalAmount: v.totalAmount,
+    fundedBy: v.fundedBy,
+    borneBy: v.borneBy,
+    items: v.items,
+    adjustments: v.adjustments,
+  });
+  if (v.borneBy !== "split" && v.items.length + v.adjustments.length > 0) {
+    const sum = v.items.reduce((s, i) => s + i.lineAmount, 0) + v.adjustments.reduce((s, a) => s + a.amount, 0);
+    if (sum !== v.totalAmount) throw new LedgerError("ITEMS_MISMATCH");
+  }
+  return drafts;
+}
+
+/** Looks up and validates everything a transaction points at. */
+async function resolveRefs(tx: Db, v: Parsed, allowArchivedAccountId?: string) {
+  const isExpense = v.type === "expense";
+  const accountId = isExpense ? v.paidFromAccountId : v.toAccountId;
+  const [acc] = await tx
+    .select({ id: account.id, archived: account.archived })
+    .from(account)
+    .where(and(eq(account.id, accountId), isNull(account.deletedAt), eq(account.isSystem, false)));
+  if (!acc) throw new LedgerError("ACCOUNT_NOT_FOUND");
+  if (acc.archived && acc.id !== allowArchivedAccountId) throw new LedgerError("ACCOUNT_ARCHIVED");
+
+  const categoryIds = [v.categoryId, ...(isExpense ? v.items.map((i) => i.categoryId) : [])].filter((c): c is string => !!c);
+  if (categoryIds.length > 0) {
+    const unique = [...new Set(categoryIds)];
+    const found = await tx
+      .select({ id: category.id })
+      .from(category)
+      .where(and(inArray(category.id, unique), eq(category.kind, v.type), isNull(category.deletedAt)));
+    if (found.length !== unique.length) throw new LedgerError("CATEGORY_NOT_FOUND");
+  }
+
+  const partyRows = await tx.select({ id: party.id, code: party.code }).from(party);
+  const partyId = (code: PartyCode) => partyRows.find((p) => p.code === code)?.id as string;
+
+  const [external] = await tx
+    .select({ id: account.id })
+    .from(account)
+    .where(and(eq(account.type, "external"), eq(account.isSystem, true)));
+  if (!external) throw new LedgerError("ACCOUNT_NOT_FOUND");
+
+  let merchantId: string | null = null;
+  if (v.merchantName) {
+    const normalizedName = normalizeMerchant(v.merchantName);
+    await tx.insert(merchant).values({ displayName: v.merchantName, normalizedName }).onConflictDoNothing();
+    const [m] = await tx.select({ id: merchant.id }).from(merchant).where(eq(merchant.normalizedName, normalizedName));
+    merchantId = m.id;
+  }
+  return { accountId, externalId: external.id, merchantId, partyId };
+}
+
+type Refs = Awaited<ReturnType<typeof resolveRefs>>;
+
+/** Writes the ledger entries, items, and reimbursements of one transaction (R1, R3, R4). */
+async function writeBody(tx: Db, txId: string, v: Parsed, refs: Refs, drafts: ReimbursementDraft[]): Promise<void> {
+  // Expense: money leaves the account, the external account takes the other side. Income is the mirror.
+  const signed = v.type === "expense" ? -v.totalAmount : v.totalAmount;
+  await tx.insert(ledgerEntry).values([
+    { transactionId: txId, accountId: refs.accountId, amount: signed },
+    { transactionId: txId, accountId: refs.externalId, amount: -signed },
+  ]);
+  if (v.type !== "expense") return;
+
+  const lines = [
+    ...v.items.map((i) => ({ ...i, categoryId: i.categoryId ?? null })),
+    ...v.adjustments.map((a) => ({
+      name: a.name,
+      quantity: 1,
+      unitPrice: a.amount,
+      lineAmount: a.amount,
+      categoryId: null,
+      borneBy: "shared" as const,
+    })),
+  ];
+  if (lines.length > 0) {
+    await tx.insert(transactionItem).values(lines.map((l, i) => ({ ...l, transactionId: txId, sortOrder: i })));
+  }
+  if (drafts.length > 0) {
+    await tx.insert(reimbursement).values(
+      drafts.map((d) => ({
+        transactionId: txId,
+        creditorPartyId: refs.partyId(d.creditor),
+        debtorPartyId: refs.partyId(d.debtor),
+        amount: d.amount,
+      })),
+    );
+  }
+}
+
+const headerValues = (v: Parsed, refs: Refs, drafts: ReimbursementDraft[]) => ({
+  type: v.type,
+  occurredAt: v.occurredAt,
+  totalAmount: v.totalAmount,
+  merchantId: refs.merchantId,
+  categoryId: v.categoryId ?? null,
+  paidFromAccountId: v.type === "expense" ? v.paidFromAccountId : null,
+  fundedByPartyId: v.type === "expense" ? refs.partyId(v.fundedBy) : null,
+  borneBy: v.type === "expense" ? v.borneBy : null,
+  reimbursementStatus: drafts.length > 0 ? ("pending" as const) : ("none" as const),
+  note: v.note || null,
+});
+
 /**
  * Creates an income or expense. A client-supplied id makes retries idempotent (D-024): the same id returns
  * the existing transaction and writes nothing.
  */
 export async function createTransaction(db: Db, input: TransactionInput): Promise<CreatedTransaction> {
-  const parsed = transactionSchema.safeParse(input);
-  if (!parsed.success) {
-    throw new LedgerError(parsed.error.issues.some((i) => i.path[0] === "totalAmount") ? "INVALID_AMOUNT" : "INVALID_INPUT");
-  }
-  const v = parsed.data;
-  const isExpense = v.type === "expense";
-
-  // Pure math first: fails before touching the database.
-  const drafts = isExpense
-    ? calculateReimbursements({
-        totalAmount: v.totalAmount,
-        fundedBy: v.fundedBy,
-        borneBy: v.borneBy,
-        items: v.items,
-        adjustments: v.adjustments,
-      })
-    : [];
-  if (isExpense && v.borneBy !== "split" && v.items.length + v.adjustments.length > 0) {
-    const sum = v.items.reduce((s, i) => s + i.lineAmount, 0) + v.adjustments.reduce((s, a) => s + a.amount, 0);
-    if (sum !== v.totalAmount) throw new LedgerError("ITEMS_MISMATCH");
-  }
+  const v = parseInput(input);
+  const drafts = reimbursementDrafts(v);
 
   return db.transaction(async (tx) => {
-    const accountId = isExpense ? v.paidFromAccountId : v.toAccountId;
-    const [acc] = await tx
-      .select({ id: account.id, archived: account.archived })
-      .from(account)
-      .where(and(eq(account.id, accountId), isNull(account.deletedAt), eq(account.isSystem, false)));
-    if (!acc) throw new LedgerError("ACCOUNT_NOT_FOUND");
-    if (acc.archived) throw new LedgerError("ACCOUNT_ARCHIVED");
-
-    const categoryIds = [v.categoryId, ...(isExpense ? v.items.map((i) => i.categoryId) : [])].filter(
-      (c): c is string => !!c,
-    );
-    if (categoryIds.length > 0) {
-      const unique = [...new Set(categoryIds)];
-      const found = await tx
-        .select({ id: category.id })
-        .from(category)
-        .where(and(inArray(category.id, unique), eq(category.kind, v.type), isNull(category.deletedAt)));
-      if (found.length !== unique.length) throw new LedgerError("CATEGORY_NOT_FOUND");
-    }
-
-    const partyRows = await tx.select({ id: party.id, code: party.code }).from(party);
-    const partyId = (code: PartyCode) => partyRows.find((p) => p.code === code)?.id as string;
-
-    const [external] = await tx
-      .select({ id: account.id })
-      .from(account)
-      .where(and(eq(account.type, "external"), eq(account.isSystem, true)));
-    if (!external) throw new LedgerError("ACCOUNT_NOT_FOUND");
-
-    let merchantId: string | null = null;
-    if (v.merchantName) {
-      const normalizedName = normalizeMerchant(v.merchantName);
-      await tx.insert(merchant).values({ displayName: v.merchantName, normalizedName }).onConflictDoNothing();
-      const [m] = await tx.select({ id: merchant.id }).from(merchant).where(eq(merchant.normalizedName, normalizedName));
-      merchantId = m.id;
-    }
-
+    const refs = await resolveRefs(tx as unknown as Db, v);
     const [created] = await tx
       .insert(transaction)
-      .values({
-        ...(v.id ? { id: v.id } : {}),
-        type: v.type,
-        occurredAt: v.occurredAt,
-        totalAmount: v.totalAmount,
-        merchantId,
-        categoryId: v.categoryId ?? null,
-        paidFromAccountId: isExpense ? v.paidFromAccountId : null,
-        fundedByPartyId: isExpense ? partyId(v.fundedBy) : null,
-        borneBy: isExpense ? v.borneBy : null,
-        reimbursementStatus: drafts.length > 0 ? "pending" : "none",
-        note: v.note || null,
-        source: v.source,
-      })
+      .values({ ...(v.id ? { id: v.id } : {}), ...headerValues(v, refs, drafts), source: v.source })
       .onConflictDoNothing()
       .returning({ id: transaction.id });
     if (!created) return { id: v.id as string, created: false, reimbursements: [] };
 
-    // Expense: money leaves the account, the external account takes the other side. Income is the mirror.
-    const signed = isExpense ? -v.totalAmount : v.totalAmount;
-    await tx.insert(ledgerEntry).values([
-      { transactionId: created.id, accountId, amount: signed },
-      { transactionId: created.id, accountId: external.id, amount: -signed },
-    ]);
-
-    if (isExpense) {
-      const lines = [
-        ...v.items.map((i) => ({ ...i, categoryId: i.categoryId ?? null })),
-        ...v.adjustments.map((a) => ({
-          name: a.name,
-          quantity: 1,
-          unitPrice: a.amount,
-          lineAmount: a.amount,
-          categoryId: null,
-          borneBy: "shared" as const,
-        })),
-      ];
-      if (lines.length > 0) {
-        await tx.insert(transactionItem).values(lines.map((l, i) => ({ ...l, transactionId: created.id, sortOrder: i })));
-      }
-      if (drafts.length > 0) {
-        await tx.insert(reimbursement).values(
-          drafts.map((d) => ({
-            transactionId: created.id,
-            creditorPartyId: partyId(d.creditor),
-            debtorPartyId: partyId(d.debtor),
-            amount: d.amount,
-          })),
-        );
-      }
-    }
-
+    await writeBody(tx as unknown as Db, created.id, v, refs, drafts);
     await tx.insert(auditLog).values({
       entityType: "transaction",
       entityId: created.id,
@@ -194,6 +211,60 @@ export async function createTransaction(db: Db, input: TransactionInput): Promis
       source: v.source,
     });
     return { id: created.id, created: true, reimbursements: drafts };
+  });
+}
+
+/**
+ * Edits an income or expense by rewriting its ledger, items, and reimbursements (R6). The type cannot change.
+ * Refused once any reimbursement has a settlement: undo the settlement first.
+ */
+export async function updateTransaction(db: Db, id: string, input: TransactionInput): Promise<{ reimbursements: ReimbursementDraft[] }> {
+  const v = parseInput(input);
+  const drafts = reimbursementDrafts(v);
+
+  return db.transaction(async (tx) => {
+    const t = tx as unknown as Db;
+    const [row] = await tx
+      .select({ type: transaction.type, totalAmount: transaction.totalAmount, paidFrom: transaction.paidFromAccountId })
+      .from(transaction)
+      .where(and(eq(transaction.id, id), isNull(transaction.deletedAt)));
+    if (!row) throw new LedgerError("TRANSACTION_NOT_FOUND");
+    if ((row.type !== "expense" && row.type !== "income") || row.type !== v.type) throw new LedgerError("NOT_SUPPORTED");
+
+    const [settled] = await tx
+      .select({ n: sql<number>`count(*)`.mapWith(Number) })
+      .from(reimbursementSettlement)
+      .innerJoin(reimbursement, eq(reimbursement.id, reimbursementSettlement.reimbursementId))
+      .where(eq(reimbursement.transactionId, id));
+    if (settled.n > 0) throw new LedgerError("SETTLEMENT_LOCKED");
+
+    const oldAccount =
+      row.type === "expense"
+        ? (row.paidFrom as string)
+        : (
+            await tx
+              .select({ id: ledgerEntry.accountId })
+              .from(ledgerEntry)
+              .innerJoin(account, eq(account.id, ledgerEntry.accountId))
+              .where(and(eq(ledgerEntry.transactionId, id), eq(account.isSystem, false)))
+          )[0]?.id;
+    const refs = await resolveRefs(t, v, oldAccount);
+
+    await tx.delete(ledgerEntry).where(eq(ledgerEntry.transactionId, id));
+    await tx.delete(transactionItem).where(eq(transactionItem.transactionId, id));
+    await tx.delete(reimbursement).where(eq(reimbursement.transactionId, id));
+    await tx.update(transaction).set({ ...headerValues(v, refs, drafts), updatedAt: new Date() }).where(eq(transaction.id, id));
+    await writeBody(t, id, v, refs, drafts);
+
+    await tx.insert(auditLog).values({
+      entityType: "transaction",
+      entityId: id,
+      action: "update",
+      before: { totalAmount: row.totalAmount },
+      after: { type: v.type, totalAmount: v.totalAmount, reimbursements: drafts },
+      source: "manual",
+    });
+    return { reimbursements: drafts };
   });
 }
 
@@ -267,7 +338,10 @@ export async function listTransactions(
       totalAmount: transaction.totalAmount,
       merchantName: merchant.displayName,
       categoryName: category.name,
-      accountName: account.name,
+      // Expenses name the paying account. Income has none, so use the account that received the money.
+      accountName: sql<string | null>`coalesce(${account.name}, (
+        select a.name from ledger_entry le join account a on a.id = le.account_id
+        where le.transaction_id = ${transaction.id} and a.is_system = false and ${transaction.type} = 'income' limit 1))`,
       reimbursementStatus: transaction.reimbursementStatus,
       note: transaction.note,
     })
@@ -287,6 +361,8 @@ export async function listTransactions(
 }
 
 export type TransactionDetail = TransactionListItem & {
+  accountId: string | null;
+  categoryId: string | null;
   fundedBy: PartyCode | null;
   borneBy: string | null;
   source: string;
@@ -317,6 +393,8 @@ export async function getTransaction(db: Db, id: string): Promise<TransactionDet
       fundedBy: party.code,
       borneBy: transaction.borneBy,
       source: transaction.source,
+      categoryId: transaction.categoryId,
+      paidFromAccountId: transaction.paidFromAccountId,
     })
     .from(transaction)
     .leftJoin(merchant, eq(merchant.id, transaction.merchantId))
@@ -339,7 +417,7 @@ export async function getTransaction(db: Db, id: string): Promise<TransactionDet
       .where(eq(transactionItem.transactionId, id))
       .orderBy(transactionItem.sortOrder),
     db
-      .select({ accountName: account.name, amount: ledgerEntry.amount })
+      .select({ accountId: account.id, accountName: account.name, amount: ledgerEntry.amount, isSystem: account.isSystem })
       .from(ledgerEntry)
       .innerJoin(account, eq(account.id, ledgerEntry.accountId))
       .where(eq(ledgerEntry.transactionId, id)),
@@ -348,11 +426,13 @@ export async function getTransaction(db: Db, id: string): Promise<TransactionDet
   ]);
   const codeOf = (partyId: string) => parties.find((p) => p.id === partyId)?.code as PartyCode;
 
+  const { paidFromAccountId, ...header } = base;
   return {
-    ...base,
+    ...header,
+    accountId: paidFromAccountId ?? ledger.find((e) => !e.isSystem)?.accountId ?? null,
     fundedBy: base.fundedBy as PartyCode | null,
     items,
-    ledger,
+    ledger: ledger.map((e) => ({ accountName: e.accountName, amount: e.amount })),
     reimbursements: reimbursementRows.map((r) => ({
       id: r.id,
       creditor: codeOf(r.creditorPartyId),

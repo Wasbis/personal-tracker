@@ -1,5 +1,5 @@
 import { PGlite } from "@electric-sql/pglite";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import path from "node:path";
@@ -9,7 +9,7 @@ import { seed, SEED_IDS, type Db } from "@/lib/db/seed";
 import { createAccount, getAccount, listAccounts, summarizeAccounts } from "./accounts";
 import { LedgerError } from "./errors";
 import { createTransfer } from "./transfer";
-import { createTransaction, deleteTransaction, getTransaction, listCategories, listTransactions } from "./transactions";
+import { createTransaction, deleteTransaction, getTransaction, listCategories, listTransactions, updateTransaction } from "./transactions";
 
 const pg = drizzle(new PGlite(), { schema });
 const db = pg as unknown as Db;
@@ -162,6 +162,90 @@ describe("deleteTransaction", () => {
   });
 });
 
+describe("updateTransaction (R6)", () => {
+  const exp = (over: Record<string, unknown> = {}) => ({
+    type: "expense" as const, occurredAt: AT, totalAmount: 100_000, paidFromAccountId: bca, fundedBy: "abid" as const,
+    borneBy: "shared" as const, ...over,
+  });
+
+  it("changes amount and account: old account restored, new one charged, ledger still sums to zero", async () => {
+    const r = await createTransaction(db, exp());
+    const bcaAfterCreate = await balance(bca);
+    const gopayBefore = await balance(gopay);
+    await updateTransaction(db, r.id, exp({ totalAmount: 60_000, paidFromAccountId: gopay, fundedBy: "x" }));
+    expect(await balance(bca)).toBe(bcaAfterCreate + 100_000);
+    expect(await balance(gopay)).toBe(gopayBefore - 60_000);
+    expect(await ledgerSum(r.id)).toBe(0);
+    const t = (await getTransaction(db, r.id))!;
+    expect(t.totalAmount).toBe(60_000);
+    expect(t.accountId).toBe(gopay);
+    expect(t.reimbursements).toMatchObject([{ creditor: "x", debtor: "pool", amount: 60_000 }]);
+  });
+
+  it("rebuilds reimbursements and the status when who bears the cost changes", async () => {
+    const r = await createTransaction(db, exp());
+    expect((await getTransaction(db, r.id))!.reimbursementStatus).toBe("pending");
+    await updateTransaction(db, r.id, exp({ borneBy: "personal_abid" }));
+    const t = (await getTransaction(db, r.id))!;
+    expect(t.reimbursementStatus).toBe("none");
+    expect(t.reimbursements).toEqual([]);
+    await updateTransaction(db, r.id, exp({
+      totalAmount: 330_000, borneBy: "split",
+      items: [
+        { name: "A", unitPrice: 100_000, lineAmount: 100_000, borneBy: "personal_abid" },
+        { name: "B", unitPrice: 200_000, lineAmount: 200_000, borneBy: "shared" },
+      ],
+      adjustments: [{ name: "Pajak", amount: 30_000 }],
+    }));
+    const split = (await getTransaction(db, r.id))!;
+    expect(split.items).toHaveLength(3);
+    expect(split.reimbursements.map((x) => [x.debtor, x.amount])).toEqual([["pool", 220_000]]);
+    await updateTransaction(db, r.id, exp({ totalAmount: 50_000, borneBy: "shared" }));
+    expect((await getTransaction(db, r.id))!.items).toEqual([]);
+  });
+
+  it("edits income and keeps the other side of the ledger at zero", async () => {
+    const before = await balance(bca);
+    const r = await createTransaction(db, { type: "income", occurredAt: AT, totalAmount: 1_000_000, toAccountId: bca, categoryId: gaji });
+    await updateTransaction(db, r.id, { type: "income", occurredAt: AT, totalAmount: 1_500_000, toAccountId: gopay, categoryId: gaji });
+    expect(await balance(bca)).toBe(before);
+    expect(await ledgerSum(r.id)).toBe(0);
+    expect((await getTransaction(db, r.id))!.accountId).toBe(gopay);
+  });
+
+  it("is refused once a settlement exists", async () => {
+    const r = await createTransaction(db, exp({ totalAmount: 20_000 }));
+    const t = await createTransfer(db, { fromAccountId: gopay, toAccountId: bca, amount: 20_000, occurredAt: AT });
+    const [reimb] = await pg.select().from(schema.reimbursement).where(eq(schema.reimbursement.transactionId, r.id));
+    await pg.insert(schema.reimbursementSettlement).values({ reimbursementId: reimb.id, settlementTransactionId: t.id, appliedAmount: 20_000 });
+    await expect(updateTransaction(db, r.id, exp({ totalAmount: 25_000 }))).rejects.toMatchObject({ code: "SETTLEMENT_LOCKED" });
+    expect((await getTransaction(db, r.id))!.totalAmount).toBe(20_000);
+  });
+
+  it("rejects a type change, a missing or deleted transaction, and bad data, leaving the row untouched", async () => {
+    const r = await createTransaction(db, exp({ totalAmount: 30_000 }));
+    await expect(updateTransaction(db, r.id, { type: "income", occurredAt: AT, totalAmount: 30_000, toAccountId: bca })).rejects.toMatchObject({ code: "NOT_SUPPORTED" });
+    await expect(updateTransaction(db, r.id, exp({ totalAmount: 0 }))).rejects.toMatchObject({ code: "INVALID_AMOUNT" });
+    await expect(updateTransaction(db, r.id, exp({ categoryId: gaji }))).rejects.toMatchObject({ code: "CATEGORY_NOT_FOUND" });
+    await expect(updateTransaction(db, "0192f0c1-0000-7000-8000-00000000ffff", exp())).rejects.toMatchObject({ code: "TRANSACTION_NOT_FOUND" });
+    const before = await balance(bca);
+    expect((await getTransaction(db, r.id))!.totalAmount).toBe(30_000);
+    await deleteTransaction(db, r.id);
+    await expect(updateTransaction(db, r.id, exp())).rejects.toMatchObject({ code: "TRANSACTION_NOT_FOUND" });
+    expect(await balance(bca)).toBe(before + 30_000);
+  });
+
+  it("allows keeping an archived account on an old transaction but not moving to one", async () => {
+    const old = (await createAccount(db, { name: "Dompet lama", type: "cash", ownerPartyCode: "abid", openingBalance: 100_000 })).id;
+    const r = await createTransaction(db, exp({ paidFromAccountId: old, totalAmount: 100_000 }));
+    await db.update(schema.account).set({ archived: true }).where(eq(schema.account.id, old));
+    await updateTransaction(db, r.id, exp({ paidFromAccountId: old, totalAmount: 90_000 }));
+    expect((await getTransaction(db, r.id))!.totalAmount).toBe(90_000);
+    const other = await createTransaction(db, exp({ totalAmount: 1_000 }));
+    await expect(updateTransaction(db, other.id, exp({ paidFromAccountId: old }))).rejects.toMatchObject({ code: "ACCOUNT_ARCHIVED" });
+  });
+});
+
 describe("listTransactions", () => {
   it("is newest first, paginates without gaps or repeats, and hides deleted rows", async () => {
     const all: string[] = [];
@@ -179,9 +263,17 @@ describe("listTransactions", () => {
   });
 
   it("filters by account", async () => {
-    const onGopay = await listTransactions(db, { accountId: gopay });
-    expect(onGopay.items.every((i) => i.type === "transfer" || i.accountName === "GoPay")).toBe(true);
+    const onGopay = await listTransactions(db, { accountId: gopay, limit: 100 });
+    const expected = await pg.execute(sql`select distinct le.transaction_id as id from ledger_entry le
+      join "transaction" t on t.id = le.transaction_id where le.account_id = ${gopay} and t.deleted_at is null`);
+    expect(onGopay.items.map((i) => i.id).sort()).toEqual(expected.rows.map((r) => (r as { id: string }).id).sort());
     expect(onGopay.items.length).toBeGreaterThan(0);
+  });
+
+  it("names the receiving account on income rows", async () => {
+    const r = await createTransaction(db, { type: "income", occurredAt: new Date("2026-12-01T00:00:00Z"), totalAmount: 7_000, toAccountId: gopay, categoryId: gaji });
+    const row = (await listTransactions(db, { limit: 100 })).items.find((i) => i.id === r.id);
+    expect(row?.accountName).toBe("GoPay");
   });
 
   it("rejects a malformed cursor", async () => {
