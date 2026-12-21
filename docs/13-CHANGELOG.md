@@ -6,7 +6,7 @@ Kolom Tipe: Ditambah, Diubah, Diperbaiki, Dihapus, Docs, Catatan. Kolom Rujukan:
 
 | Tanggal | Tipe | Perubahan | Rujukan |
 |---|---|---|---|
-| 2026-12-21 | Ditambah | Logo 47 dari 61 institusi di `apps/web/public/logos/` (PNG 256x256 transparan proporsional, SVG asli di `src/`, sumber dan lisensi di `SOURCES.md`). 7 logo yang salah merek atau versi lama dipindah ke `review/`, dan 7 institusi (OVO, Sakuku, i.saku, GoPayLater, ShopeePayLater, TMRW, digibank) belum ketemu, tampil inisial | D-036 |
+| 2026-12-21 | Ditambah | Logo 48 dari 61 institusi di `apps/web/public/logos/` (PNG 256x256 transparan proporsional, SVG asli di `src/`, sumber dan lisensi di `SOURCES.md`). 7 logo yang salah merek atau versi lama dipindah ke `review/`, dan 7 institusi (OVO, Sakuku, i.saku, GoPayLater, ShopeePayLater, TMRW, digibank) belum ketemu, tampil inisial | D-036 |
 | 2026-12-21 | Ditambah | Skrip evaluasi `apps/ocr/eval` (W3-02): metrik docs/06 bagian 7 (merchant, tanggal, total, F1 item, JSON invalid, median dan p95, memori puncak, kalibrasi confidence, rincian per kelompok), keputusan lolos atau tidak terhadap ambang, mode `run`, `score`, dan `oracle` (uji diri). 46 tes Python lolos | W3-02 |
 | 2026-12-21 | Ditambah | Kerangka `apps/ocr` (FastAPI): skema Pydantic ketat sesuai docs/06, endpoint `/health` dan `/scan`, pra-proses gambar, batas ukuran, waktu, dan konkurensi, token internal, Dockerfile, README. Engine dan parser masih kerangka. 23 tes Python lolos | W3-03, D-037 |
 | 2026-12-21 | Diubah | Pilihan bank atau dompet di form akun kini berupa lembar dari bawah dengan logo, kolom cari, dan kelompok jenis (sebelumnya dropdown bawaan browser tanpa logo). Tautan "Ajukan" dipindah ke dalam lembar | D-036 |
