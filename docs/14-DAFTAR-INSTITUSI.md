@@ -38,7 +38,6 @@ Id adalah slug untuk nama file logo (`apps/web/public/logos/<id>.png`) dan, bila
 | kb | KB Bank (dulu KB Bukopin) | cek nama merek terbaru |
 | mayapada | Bank Mayapada | |
 | woori | Bank Woori Saudara | |
-| cimb-niaga-syariah | CIMB Niaga Syariah | unit syariah, opsional |
 
 ## Bank syariah
 

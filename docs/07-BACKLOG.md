@@ -233,6 +233,26 @@ Target minggu 3: upload, konfirmasi, koreksi, simpan tanpa duplikat. Model final
 - AC: hanya email di allowlist yang bisa masuk; login password tetap bekerja; sesi memakai tabel `session` yang ada; redirect URI memakai domain tunnel HTTPS.
 - Rujukan: docs/03 bagian 6, D-022, D-026.
 
+## Fase teman dan rekening bersama (pasca v0, D-035)
+
+Hanya rencana. Belum ada kode. Urutan kerja: tulis PRD dan keputusan terperinci, minta persetujuan Abid, baru pecah menjadi task bernomor. Menjabarkan butir 6 backlog bulan 2 (Q-006).
+
+Cakupan menurut Abid:
+- **Pertemanan**: tambah teman lewat scan QR, ID pengguna, nomor telepon, atau email. Rekening bersama hanya bisa diajukan ke teman yang sudah menerima pertemanan.
+- **Rekening bersama**: Abid mengundang teman (misal Gita), teman menerima, lalu rekening muncul di kedua pihak dan tercatat real-time.
+- **Bukti wajib**: setiap transaksi masuk atau keluar di rekening bersama harus melampirkan bukti. Sistem membaca bukti (jalur scan M2 dan M3) untuk catatan riwayat.
+- **Kompres gambar**: setelah dibaca, gambar dikonversi ke WebP (atau format lain yang lebih kecil dan tetap terbaca). Perlu uji ukuran dan keterbacaan sebelum memilih format dan kualitas.
+- **Kontribusi contoh bukti**: pengguna dapat mengirim contoh struk atau screenshot per jenis akun (bank konvensional, bank digital, dompet digital) untuk memperkaya uji scan, sudah dianonimkan sendiri dan melewati tinjauan pemilik.
+- **Login Google (G-01)** masuk fase ini karena baru berguna saat ada banyak pengguna.
+
+Pertanyaan terbuka yang harus dijawab sebelum desain:
+1. Bagaimana rekening bersama dibukukan: satu akun dengan dua pemilik, atau dua akun yang saling tercermin? Bagaimana hubungannya dengan Dana Bersama dan `party` yang ada?
+2. Siapa boleh melihat apa: apakah teman melihat semua transaksi rekening bersama saja, atau juga bukti dan catatan pribadi?
+3. Bila dua orang mengedit bersamaan, atau salah satu menolak sebuah transaksi, siapa yang menang? Perlu alur persetujuan?
+4. Real-time lewat apa (polling, Server-Sent Events, WebSocket)? Server rumah dengan Cloudflare Tunnel punya batas.
+5. Keamanan dan hukum: data keuangan beberapa orang di server rumah. Enkripsi, backup, hak hapus data, dan persetujuan eksplisit dari pengguna lain.
+6. Pencocokan teman lewat nomor telepon atau email membuka risiko menemukan orang yang tidak ingin ditemukan. Perlu pengaturan siapa boleh menambah.
+
 ## Backlog bulan 2 (diurutkan prioritas)
 
 | Prioritas | Item | Alasan |

@@ -22,6 +22,13 @@
       "when": 1797353178774,
       "tag": "0002_user_username",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797868707592,
+      "tag": "0003_institution",
+      "breakpoints": true
     }
   ]
 }

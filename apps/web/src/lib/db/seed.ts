@@ -1,6 +1,9 @@
 // Idempotent seed: parties, system accounts, categories, review parameters, settings.
 // Fixed deterministic ids (derived from a key) make re-running safe. See docs/02-DATA-MODEL.md.
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { INSTITUTIONS } from "./institutions-data";
 import type { Db } from "./types";
 import * as schema from "./schema";
 
@@ -47,7 +50,11 @@ const REVIEW_PARAMETERS: Array<[string, number]> = [
   ["Kebersihan toilet", 0.5],
 ];
 
-export async function seed(db: Db): Promise<void> {
+/**
+ * `logosDir` (for example ./public/logos) makes the seed link `<code>.png` files that exist there.
+ * Names, kinds and order are refreshed from the list; logos and the `active` flag you set are kept.
+ */
+export async function seed(db: Db, options: { logosDir?: string } = {}): Promise<void> {
   await db
     .insert(schema.party)
     .values([
@@ -105,4 +112,15 @@ export async function seed(db: Db): Promise<void> {
       { key: "budget.shared_share_percent", value: 50 },
     ])
     .onConflictDoNothing();
+
+  for (const [i, inst] of INSTITUTIONS.entries()) {
+    const logoPath = options.logosDir && existsSync(join(options.logosDir, `${inst.code}.png`)) ? `/logos/${inst.code}.png` : null;
+    await db
+      .insert(schema.institution)
+      .values({ id: seedId(`institution:${inst.code}`), ...inst, sortOrder: i, logoPath })
+      .onConflictDoUpdate({
+        target: schema.institution.code,
+        set: { name: inst.name, kind: inst.kind, sortOrder: i, ...(logoPath ? { logoPath } : {}) },
+      });
+  }
 }

@@ -40,3 +40,12 @@ export const REIMBURSEMENT_LABELS: Record<string, string> = {
   settled: "Sudah diganti",
   void: "Dibatalkan",
 };
+
+export const INSTITUTION_KIND_LABELS: Record<string, string> = {
+  bank_konvensional: "Bank konvensional",
+  bank_syariah: "Bank syariah",
+  bank_daerah: "Bank daerah",
+  bank_digital: "Bank digital",
+  dompet_digital: "Dompet digital",
+  paylater: "Paylater",
+};

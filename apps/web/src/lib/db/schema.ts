@@ -32,6 +32,16 @@ export const SCAN_STATUS = ["queued", "running", "review", "saved", "failed", "d
 export const PLACE_STATUS = ["wishlist", "visited", "revisit", "blacklist"] as const;
 export const VISIT_PURPOSE = ["hangout", "work", "date", "meeting", "sport"] as const;
 export const REVIEWERS = ["abid", "x"] as const;
+export const USER_ROLES = ["owner", "member"] as const;
+export const INSTITUTION_KINDS = [
+  "bank_konvensional",
+  "bank_syariah",
+  "bank_daerah",
+  "bank_digital",
+  "dompet_digital",
+  "paylater",
+] as const;
+export const INSTITUTION_REQUEST_STATUS = ["pending", "approved", "rejected"] as const;
 
 const list = (values: readonly string[]) => values.map((v) => `'${v}'`).join(", ");
 const oneOf = (column: string, values: readonly string[]) => sql.raw(`${column} IN (${list(values)})`);
@@ -51,9 +61,11 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
   timezone: text("timezone").notNull().default("Asia/Jakarta"),
+  // Only an owner (the developer) can review institution requests (D-036).
+  role: text("role").notNull().default("owner"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
-});
+}, () => [check("user_role_check", oneOf("role", USER_ROLES))]);
 
 export const session = pgTable("session", {
   id: text("id").primaryKey(), // hash of the session token
@@ -86,11 +98,55 @@ export const party = pgTable(
   ],
 );
 
+/** Bank, e-wallet or paylater a user can pick for an account. Seeded from docs/14, extended on request (D-036). */
+export const institution = pgTable(
+  "institution",
+  {
+    id: id(),
+    code: text("code").notNull().unique(),
+    name: text("name").notNull(),
+    kind: text("kind").notNull(),
+    // Public path of the logo (for example /logos/bca.png). Null shows the initials instead.
+    logoPath: text("logo_path"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    active: boolean("active").notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  () => [check("institution_kind_check", oneOf("kind", INSTITUTION_KINDS))],
+);
+
+/** A user asks the developer to add a missing bank or wallet. Reviewed by an owner only. */
+export const institutionRequest = pgTable(
+  "institution_request",
+  {
+    id: id(),
+    requestedByUserId: uuid("requested_by_user_id")
+      .notNull()
+      .references(() => user.id),
+    name: text("name").notNull(),
+    kind: text("kind"),
+    note: text("note"),
+    status: text("status").notNull().default("pending"),
+    resolvedInstitutionId: uuid("resolved_institution_id").references(() => institution.id),
+    adminNote: text("admin_note"),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  () => [
+    check("institution_request_status_check", oneOf("status", INSTITUTION_REQUEST_STATUS)),
+    check("institution_request_kind_check", nullOrOneOf("kind", INSTITUTION_KINDS)),
+    index("institution_request_status_idx").on(sql.raw("status")),
+  ],
+);
+
 export const account = pgTable(
   "account",
   {
     id: id(),
     ownerPartyId: uuid("owner_party_id").references(() => party.id),
+    institutionId: uuid("institution_id").references(() => institution.id),
     name: text("name").notNull(),
     type: text("type").notNull(),
     isVirtual: boolean("is_virtual").notNull().default(false),

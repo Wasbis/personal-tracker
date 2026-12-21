@@ -264,6 +264,8 @@ describe("summarizeAccounts", () => {
     name: "n",
     type: "bank",
     ownerPartyCode: "abid",
+    institutionName: null,
+    institutionLogo: null,
     isVirtual: false,
     archived: false,
     openingBalance: 0,

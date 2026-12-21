@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { InstitutionLogo } from "@/components/ui/institution-logo";
 import { EmptyState, PageHeader } from "@/components/ui/page-header";
 import { getDb } from "@/lib/db";
 import type { Db } from "@/lib/db/types";
@@ -20,9 +21,12 @@ function AccountRow({ a }: { a: AccountWithBalance }) {
   return (
     <li>
       <Link href={`/keuangan/akun/${a.id}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-3">
-        <div className="min-w-0">
-          <p className="truncate font-medium">{a.name}</p>
-          <p className="text-xs text-ink-muted">{label}</p>
+        <div className="flex min-w-0 items-center gap-3">
+          {a.institutionName ? <InstitutionLogo name={a.institutionName} logoPath={a.institutionLogo} /> : null}
+          <div className="min-w-0">
+            <p className="truncate font-medium">{a.name}</p>
+            <p className="truncate text-xs text-ink-muted">{a.institutionName ? `${a.institutionName} · ${label}` : label}</p>
+          </div>
         </div>
         <p className="shrink-0 font-semibold">{formatRupiah(a.balance)}</p>
       </Link>

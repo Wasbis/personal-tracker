@@ -17,7 +17,7 @@ try {
     await migrate(db, { migrationsFolder: "./drizzle" });
     console.log("migrations applied");
   } else if (command === "seed") {
-    await seed(db);
+    await seed(db, { logosDir: "./public/logos" });
     console.log("seed applied");
   } else {
     throw new Error("usage: tsx scripts/db.mts <migrate|seed>");

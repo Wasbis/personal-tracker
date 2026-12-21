@@ -3,9 +3,9 @@
 import { and, asc, desc, eq, isNull, ne, type SQL, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { z } from "zod";
-import { account, auditLog, ledgerEntry, party, transaction, type PARTY_CODES } from "@/lib/db/schema";
+import { account, auditLog, institution, ledgerEntry, party, transaction, type PARTY_CODES } from "@/lib/db/schema";
 import type { Db } from "@/lib/db/types";
-import { OWNER_CODES, USER_ACCOUNT_TYPES } from "./constants";
+import { institutionKindsFor, OWNER_CODES, USER_ACCOUNT_TYPES } from "./constants";
 import { LedgerError } from "./errors";
 
 export type PartyCode = (typeof PARTY_CODES)[number];
@@ -15,6 +15,8 @@ export type AccountWithBalance = {
   name: string;
   type: string;
   ownerPartyCode: PartyCode | null;
+  institutionName: string | null;
+  institutionLogo: string | null;
   isVirtual: boolean;
   archived: boolean;
   openingBalance: number;
@@ -27,6 +29,7 @@ const createAccountSchema = z
     name: z.string().trim().min(1).max(60),
     type: z.enum(USER_ACCOUNT_TYPES),
     ownerPartyCode: z.enum(OWNER_CODES),
+    institutionId: z.uuid().optional(),
     /** Signed. Credit cards carry debt as a negative balance, every other type cannot start negative. */
     openingBalance: z.int(),
   })
@@ -50,14 +53,17 @@ async function selectAccounts(db: Db, extra?: SQL): Promise<AccountWithBalance[]
       archived: account.archived,
       openingBalance: account.openingBalance,
       ownerPartyCode: party.code,
+      institutionName: institution.name,
+      institutionLogo: institution.logoPath,
       ledger: ledgerSum,
     })
     .from(account)
     .leftJoin(party, eq(party.id, account.ownerPartyId))
+    .leftJoin(institution, eq(institution.id, account.institutionId))
     .leftJoin(ledgerEntry, eq(ledgerEntry.accountId, account.id))
     .leftJoin(transaction, eq(transaction.id, ledgerEntry.transactionId))
     .where(and(isNull(account.deletedAt), eq(account.isSystem, false), extra))
-    .groupBy(account.id, party.code)
+    .groupBy(account.id, party.code, institution.name, institution.logoPath)
     .orderBy(asc(party.code), asc(account.name));
 
   return rows.map(({ ledger, ...a }) => ({
@@ -106,6 +112,16 @@ export async function createAccount(db: Db, input: CreateAccountInput): Promise<
     const [owner] = await tx.select({ id: party.id }).from(party).where(eq(party.code, v.ownerPartyCode)).limit(1);
     if (!owner) throw new LedgerError("INVALID_INPUT");
 
+    if (v.institutionId) {
+      const [inst] = await tx
+        .select({ kind: institution.kind, active: institution.active })
+        .from(institution)
+        .where(eq(institution.id, v.institutionId))
+        .limit(1);
+      if (!inst || !inst.active) throw new LedgerError("INSTITUTION_NOT_FOUND");
+      if (!institutionKindsFor(v.type).includes(inst.kind)) throw new LedgerError("INSTITUTION_MISMATCH");
+    }
+
     const [duplicate] = await tx
       .select({ id: account.id })
       .from(account)
@@ -126,6 +142,7 @@ export async function createAccount(db: Db, input: CreateAccountInput): Promise<
         name: v.name,
         type: v.type,
         ownerPartyId: owner.id,
+        institutionId: v.institutionId ?? null,
         openingBalance: v.openingBalance,
       })
       .returning({ id: account.id });
@@ -134,7 +151,7 @@ export async function createAccount(db: Db, input: CreateAccountInput): Promise<
       entityType: "account",
       entityId: row.id,
       action: "create",
-      after: { name: v.name, type: v.type, owner: v.ownerPartyCode, openingBalance: v.openingBalance },
+      after: { name: v.name, type: v.type, owner: v.ownerPartyCode, institutionId: v.institutionId ?? null, openingBalance: v.openingBalance },
       source: "manual",
     });
     return { id: row.id, created: true };

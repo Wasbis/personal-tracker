@@ -21,6 +21,7 @@ import {
   type TransactionInput,
 } from "@/lib/ledger/transactions";
 import { deleteTemplate, getTemplate, saveTemplate } from "@/lib/ledger/quick";
+import { submitInstitutionRequest } from "@/lib/institutions";
 import { createTransfer } from "@/lib/ledger/transfer";
 import { parseRupiah } from "@/lib/money";
 
@@ -68,6 +69,21 @@ export async function createAccountAction(
   }
   revalidatePath("/keuangan");
   redirect("/keuangan");
+}
+
+export async function submitInstitutionRequestAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const me = await getCurrentUser();
+  if (!me) redirect("/login");
+  try {
+    await submitInstitutionRequest(db(), me.id, {
+      name: text(fd, "name"),
+      kind: (text(fd, "kind") || undefined) as never,
+      note: text(fd, "note") || undefined,
+    });
+  } catch (e) {
+    return toState(e);
+  }
+  redirect("/keuangan/akun/baru?diajukan=1");
 }
 
 export async function createTransferAction(

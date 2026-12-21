@@ -51,6 +51,15 @@ export default async function PengaturanPage() {
         </Link>
       </section>
 
+      {user?.role === "owner" ? (
+        <section className="mb-4 flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
+          <h2 className="font-semibold">Pemilik aplikasi</h2>
+          <Link href="/pengaturan/institusi" className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-medium">
+            Permintaan bank dan dompet
+          </Link>
+        </section>
+      ) : null}
+
       <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
         <h2 className="font-semibold">Akun</h2>
         <form action={logoutAction}>
