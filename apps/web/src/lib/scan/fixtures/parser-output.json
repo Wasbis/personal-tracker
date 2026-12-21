@@ -1,0 +1,255 @@
+{
+  "gopay": {
+    "schema_version": "1.0",
+    "doc_type": "ewallet_payment",
+    "currency": "IDR",
+    "merchant_name": {
+      "confidence": 0.76,
+      "evidence": "KOPI TUJUH - Sudirman",
+      "value": "KOPI TUJUH - Sudirman"
+    },
+    "occurred_at": {
+      "confidence": 0.9,
+      "evidence": "10 Nov 2026 14:32",
+      "value": "2026-11-10T14:32:00+07:00"
+    },
+    "total_amount": {
+      "confidence": 0.76,
+      "evidence": "Rp87.500",
+      "value": 87500
+    },
+    "subtotal_amount": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "tax_amount": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "service_amount": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "discount_amount": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "payment_method": {
+      "confidence": 0.87,
+      "evidence": "Dibayar dengan GoPay",
+      "value": "GoPay"
+    },
+    "reference_no": {
+      "confidence": 0.87,
+      "evidence": "No. Referensi A1B2C3D4E5",
+      "value": "A1B2C3D4E5"
+    },
+    "counterparty_name": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "direction": {
+      "confidence": 0.8,
+      "evidence": null,
+      "value": "out"
+    },
+    "items": [],
+    "warnings": []
+  },
+  "receipt": {
+    "schema_version": "1.0",
+    "doc_type": "receipt",
+    "currency": "IDR",
+    "merchant_name": {
+      "confidence": 0.57,
+      "evidence": "WARUNG KOPI SENJA",
+      "value": "WARUNG KOPI SENJA"
+    },
+    "occurred_at": {
+      "confidence": 0.9,
+      "evidence": "10/11/2026 19:45",
+      "value": "2026-11-10T19:45:00+07:00"
+    },
+    "total_amount": {
+      "confidence": 0.87,
+      "evidence": "Total 132.500",
+      "value": 132500
+    },
+    "subtotal_amount": {
+      "confidence": 0.87,
+      "evidence": "Subtotal 125.000",
+      "value": 125000
+    },
+    "tax_amount": {
+      "confidence": 0.87,
+      "evidence": "PB1 10% 12.500",
+      "value": 12500
+    },
+    "service_amount": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "discount_amount": {
+      "confidence": 0.87,
+      "evidence": "Diskon 5.000",
+      "value": 5000
+    },
+    "payment_method": {
+      "confidence": 0.57,
+      "evidence": "Tunai 150.000",
+      "value": "Tunai"
+    },
+    "reference_no": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "counterparty_name": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "direction": {
+      "confidence": 0.8,
+      "evidence": null,
+      "value": "out"
+    },
+    "items": [
+      {
+        "name": {
+          "confidence": 0.71,
+          "evidence": "2x Es kopi susu 35.000 70.000",
+          "value": "Es kopi susu"
+        },
+        "quantity": {
+          "confidence": 0.71,
+          "evidence": "2x Es kopi susu 35.000 70.000",
+          "value": 2.0
+        },
+        "unit_price": {
+          "confidence": 0.71,
+          "evidence": "2x Es kopi susu 35.000 70.000",
+          "value": 35000
+        },
+        "line_amount": {
+          "confidence": 0.71,
+          "evidence": "2x Es kopi susu 35.000 70.000",
+          "value": 70000
+        }
+      },
+      {
+        "name": {
+          "confidence": 0.62,
+          "evidence": "Roti bakar 25.000",
+          "value": "Roti bakar"
+        },
+        "quantity": {
+          "confidence": 0.62,
+          "evidence": "Roti bakar 25.000",
+          "value": 1.0
+        },
+        "unit_price": {
+          "confidence": 0.62,
+          "evidence": "Roti bakar 25.000",
+          "value": 25000
+        },
+        "line_amount": {
+          "confidence": 0.62,
+          "evidence": "Roti bakar 25.000",
+          "value": 25000
+        }
+      },
+      {
+        "name": {
+          "confidence": 0.62,
+          "evidence": "Nasi goreng 30.000",
+          "value": "Nasi goreng"
+        },
+        "quantity": {
+          "confidence": 0.62,
+          "evidence": "Nasi goreng 30.000",
+          "value": 1.0
+        },
+        "unit_price": {
+          "confidence": 0.62,
+          "evidence": "Nasi goreng 30.000",
+          "value": 30000
+        },
+        "line_amount": {
+          "confidence": 0.62,
+          "evidence": "Nasi goreng 30.000",
+          "value": 30000
+        }
+      }
+    ],
+    "warnings": []
+  },
+  "transfer": {
+    "schema_version": "1.0",
+    "doc_type": "bank_transfer",
+    "currency": "IDR",
+    "merchant_name": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "occurred_at": {
+      "confidence": 0.9,
+      "evidence": "12 Desember 2026 09.15 WIB",
+      "value": "2026-12-12T09:15:00+07:00"
+    },
+    "total_amount": {
+      "confidence": 0.76,
+      "evidence": "Rp 1.500.000",
+      "value": 1500000
+    },
+    "subtotal_amount": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "tax_amount": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "service_amount": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "discount_amount": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "payment_method": {
+      "confidence": 0.0,
+      "evidence": null,
+      "value": null
+    },
+    "reference_no": {
+      "confidence": 0.87,
+      "evidence": "No. Referensi 20261212BIF0001234",
+      "value": "20261212BIF0001234"
+    },
+    "counterparty_name": {
+      "confidence": 0.87,
+      "evidence": "Nama Penerima: GITA PERMATA",
+      "value": "GITA PERMATA"
+    },
+    "direction": {
+      "confidence": 0.81,
+      "evidence": "Nama Penerima: GITA PERMATA",
+      "value": "out"
+    },
+    "items": [],
+    "warnings": []
+  }
+}
