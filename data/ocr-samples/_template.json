@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "doc_type": "receipt",
+  "currency": "IDR",
+  "merchant_name": null,
+  "occurred_at": null,
+  "total_amount": null,
+  "subtotal_amount": null,
+  "tax_amount": null,
+  "service_amount": null,
+  "discount_amount": null,
+  "payment_method": null,
+  "reference_no": null,
+  "counterparty_name": null,
+  "direction": null,
+  "items": [
+    {
+      "name": null,
+      "quantity": null,
+      "unit_price": null,
+      "line_amount": null
+    }
+  ],
+  "warnings": []
+}

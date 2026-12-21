@@ -6,6 +6,7 @@ Kolom Tipe: Ditambah, Diubah, Diperbaiki, Dihapus, Docs, Catatan. Kolom Rujukan:
 
 | Tanggal | Tipe | Perubahan | Rujukan |
 |---|---|---|---|
+| 2026-12-21 | Ditambah | Folder `data/ocr-samples/` untuk pengumpulan sampel OCR: README alur kerja, daftar centang anonimisasi, template ground truth, dan manifest 50 sampel. Gambar di `anon/` tidak ikut git, hanya ground truth JSON | W1-06 |
 | 2026-12-21 | Diubah | Tombol Simpan di Tambah cepat menempel di atas navigasi bawah, jadi tidak perlu scroll di HP | W1-08 |
 | 2026-12-21 | Ditambah | Layar ubah transaksi `/keuangan/transaksi/[id]/ubah` dengan tombol "Ubah transaksi" di detail: form terisi nilai lama, jenis terkunci, jam asli dipertahankan bila tanggal tidak diubah, pesan jelas bila sudah ada pelunasan. Nama item "Pajak dan service" dan "Diskon" kini dicadangkan sistem. `MoneyInput` mendukung `defaultValue` | W1-05, D-032 |
 | 2026-12-21 | Docs | Deploy (W1-07) dan backup (W1-09) dipindah ke urutan paling akhir, dijalankan sendiri oleh Abid | D-033 |

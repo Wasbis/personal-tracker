@@ -8,3 +8,7 @@ data/ocr-samples/raw-private/
 backups/
 *.log
 .DS_Store
+
+# Gambar anonim tidak ikut git, hanya ground truth JSON dan dokumen (lihat data/ocr-samples/README.md)
+data/ocr-samples/anon/*
+!data/ocr-samples/anon/.gitkeep
