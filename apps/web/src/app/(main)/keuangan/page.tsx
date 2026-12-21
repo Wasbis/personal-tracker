@@ -72,9 +72,15 @@ export default async function Page() {
         </Link>
         <Link
           href="/keuangan/transaksi"
-          className="col-span-2 flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
+          className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
         >
           Semua transaksi
+        </Link>
+        <Link
+          href="/keuangan/budget"
+          className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
+        >
+          Budget
         </Link>
       </div>
 

@@ -19,6 +19,9 @@ export const ERROR_MESSAGES = {
   RESERVED_ITEM_NAME: "Nama item \"Pajak dan service\" dan \"Diskon\" dipakai sistem. Isi lewat kolom pajak atau diskon.",
   TEMPLATE_LIMIT: "Template sudah penuh (maksimal 12). Hapus satu dulu.",
   TEMPLATE_NOT_FOUND: "Template tidak ditemukan.",
+  INVALID_MONTH: "Bulan tidak valid. Gunakan format 2026-12.",
+  INVALID_PERCENT: "Persentase harus bilangan bulat 0 sampai 100.",
+  BUDGET_NOT_FOUND: "Budget tidak ditemukan.",
   BALANCE_NOT_ZERO: "Saldo harus Rp 0 sebelum diarsipkan. Pindahkan dulu lewat transfer.",
 } as const;
 
