@@ -126,10 +126,13 @@ export function QuickForm({
         </Field>
       ) : null}
 
-      <FormError message={state.error} />
-      <SubmitButton pending={pending || amount === 0} pendingLabel={pending ? "Menyimpan..." : "Isi nominal dulu"}>
-        Simpan
-      </SubmitButton>
+      {/* Sticks just above the floating bottom nav, so Simpan stays reachable on short phones. */}
+      <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex flex-col gap-2 bg-bg/95 px-4 pb-2 pt-2 backdrop-blur">
+        <FormError message={state.error} />
+        <SubmitButton pending={pending || amount === 0} pendingLabel={pending ? "Menyimpan..." : "Isi nominal dulu"}>
+          Simpan
+        </SubmitButton>
+      </div>
     </form>
   );
 }
