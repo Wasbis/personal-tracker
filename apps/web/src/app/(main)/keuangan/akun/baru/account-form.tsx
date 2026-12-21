@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Field, FormError, inputClass, SubmitButton } from "@/components/ui/form";
 import { MoneyInput } from "@/components/ui/money-input";
-import { InstitutionLogo } from "@/components/ui/institution-logo";
 import { institutionKindsFor, USER_ACCOUNT_TYPES } from "@/lib/ledger/constants";
 import type { InstitutionOption } from "@/lib/institutions";
-import { ACCOUNT_TYPE_LABELS, INSTITUTION_KIND_LABELS } from "@/lib/ledger/labels";
+import { ACCOUNT_TYPE_LABELS } from "@/lib/ledger/labels";
+import { InstitutionPicker } from "./institution-picker";
 import { createAccountAction, type FormState } from "../../actions";
 
 const initial: FormState = {};
@@ -48,33 +47,7 @@ export function AccountForm({ institutions }: { institutions: InstitutionOption[
       </Field>
       {kinds.length > 0 ? (
         <Field label="Bank atau dompet (opsional)" hint="Dipakai untuk menampilkan logo dan mengelompokkan akun">
-          <div className="flex items-center gap-3">
-            {chosen ? <InstitutionLogo name={chosen.name} logoPath={chosen.logoPath} size={48} /> : null}
-            <select
-              name="institutionId"
-              value={chosen ? institutionId : ""}
-              onChange={(e) => setInstitutionId(e.target.value)}
-              className={`${inputClass} min-w-0 flex-1`}
-            >
-              <option value="">Tidak dipilih</option>
-              {Object.entries(INSTITUTION_KIND_LABELS)
-                .filter(([kind]) => kinds.includes(kind))
-                .map(([kind, label]) => (
-                  <optgroup key={kind} label={label}>
-                    {options
-                      .filter((i) => i.kind === kind)
-                      .map((i) => (
-                        <option key={i.id} value={i.id}>
-                          {i.name}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
-            </select>
-          </div>
-          <Link href="/keuangan/akun/baru/ajukan" className="mt-2 flex min-h-12 items-center text-sm text-primary underline">
-            Belum ada di daftar? Ajukan untuk ditambahkan
-          </Link>
+          <InstitutionPicker name="institutionId" options={options} value={chosen ? institutionId : ""} onChange={setInstitutionId} />
         </Field>
       ) : null}
       <Field label="Pemilik">

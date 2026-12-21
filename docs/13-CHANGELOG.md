@@ -6,6 +6,7 @@ Kolom Tipe: Ditambah, Diubah, Diperbaiki, Dihapus, Docs, Catatan. Kolom Rujukan:
 
 | Tanggal | Tipe | Perubahan | Rujukan |
 |---|---|---|---|
+| 2026-12-21 | Diubah | Pilihan bank atau dompet di form akun kini berupa lembar dari bawah dengan logo, kolom cari, dan kelompok jenis (sebelumnya dropdown bawaan browser tanpa logo). Tautan "Ajukan" dipindah ke dalam lembar | D-036 |
 | 2026-12-21 | Ditambah | Institusi keuangan di database: tabel `institution` (61 bank, dompet digital, dan paylater dari docs/14) dan `institution_request`, kolom `account.institution_id` dan `user.role`, migrasi 0003. Pilih bank atau dompet saat membuat akun (disaring sesuai jenis akun, dengan logo), form "Ajukan bank atau dompet", dan halaman `/pengaturan/institusi` khusus pemilik untuk menyetujui atau menolak. 187 test lolos (termasuk M1) | D-036 |
 | 2026-12-21 | Docs | Fase teman, rekening bersama, bukti wajib, dan kompres WebP dicatat sebagai fase pasca v0 beserta pertanyaan terbuka | D-035 |
 | 2026-12-21 | Docs | Draft daftar institusi keuangan (bank konvensional, syariah, daerah, digital, dompet digital, paylater) di docs/14. Aturan anonimisasi dilonggarkan: nomor rekening diganti dummy berdigit sama, nomor kartu dan nama lengkap tidak wajib | W1-06, docs/14 |
