@@ -1,22 +1,95 @@
 @import "tailwindcss";
 
 /*
-  Design tokens from docs/04-DESIGN-SYSTEM.md. Dark is the default theme.
+  Design tokens from docs/04-DESIGN-SYSTEM.md (D-038: referensi E-Wallet, ungu, terang default).
   Use these variables through Tailwind classes (bg-bg, text-ink, ...), never hardcode hex in components.
-  TODO: verify WCAG AA contrast for every text/background pair.
+  Contrast of every text and background pair is checked by src/app/tokens.test.ts.
+  The dark block appears twice (explicit dark and "system" with a dark OS); tokens.test.ts keeps them identical.
 */
 
 :root {
+  color-scheme: light;
+
+  /* Surfaces and text */
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f7f5fa;
+  --input-bg: #f8f8fa;
+  --border: #e9e5ef;
+  --ink: #0e0023;
+  --ink-muted: #6a6673;
+
+  /* Brand */
+  --primary: #6f12f6;
+  --primary-ink: #ffffff;
+  --primary-deep: #1c0045;
+  --primary-soft: #f1e9ff;
+  --focus: #6f12f6;
+
+  /* Hero header (always dark purple, so its text is always light) */
+  --hero-ink: #ffffff;
+  --hero-ink-muted: #e4dbf5;
+  --gradient-hero: linear-gradient(52deg, #1c0044 0%, #4c00bb 100%);
+  --gradient-cta: radial-gradient(ellipse at 50% 0, #a05cfd 0, transparent 70%), linear-gradient(180deg, #9954fc, #751cf8);
+
+  /* Decorative pastel cards (not money meaning) */
+  --card-peach: #f9b27c;
+  --card-yellow: #f7dd72;
+  --card-lilac: #d9c4f5;
+  --card-mint: #bfebb0;
+  --card-sky: #bbddf7;
+
+  /* Money meaning */
+  --income: #1f7a4d;
+  --expense: #b3261e;
+  --transfer: #2f6690;
+  --owed-pending: #8f5400;
+  --owed-settled: #4f7259;
+
+  /* Place status */
+  --place-wishlist: #6d5bb5;
+  --place-visited: #1f7a4d;
+  --place-revisit: #9a5c08;
+  --place-blacklist: #6b6b6b;
+
+  /* Parties */
+  --party-abid: #2f6fb0;
+  --party-x: #b8466d;
+  --party-shared: #4e6e35;
+
+  /* Feedback */
+  --warn: #8f5400;
+  --error: #b3261e;
+  --success: #1f7a4d;
+
+  /* Elevation (dark mode uses stronger black shadows plus borders) */
+  --elev-float: 0 10px 30px rgb(28 0 69 / 0.16);
+  --elev-card: 0 20px 40px rgb(28 0 69 / 0.08);
+  --elev-cta: 0 16px 28px rgb(111 18 246 / 0.28);
+  --overlay: rgb(14 0 35 / 0.45);
+
+  /* Motion (animations are switched off by prefers-reduced-motion below) */
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-press: 150ms;
+  --duration-base: 350ms;
+  --duration-slow: 700ms;
+}
+
+:root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0a0a0a;
-  --surface: #141414;
-  --surface-2: #1d1d1d;
-  --border: #2a2a2a;
-  --ink: #f5f5f5;
-  --ink-muted: #9c9c9c;
-  --primary: #c8f31d;
-  --primary-ink: #0a0a0a;
-  --focus: #7db2f0;
+  --bg: #0e0023;
+  --surface: #1a0a38;
+  --surface-2: #241048;
+  --input-bg: #241048;
+  --border: #34205a;
+  --ink: #f4f0ff;
+  --ink-muted: #b3a9c9;
+
+  --primary: #b48cff;
+  --primary-ink: #0e0023;
+  --primary-deep: #1c0045;
+  --primary-soft: #2e1a5c;
+  --focus: #b48cff;
 
   --card-peach: #3a2418;
   --card-yellow: #3a3418;
@@ -42,84 +115,60 @@
   --warn: #e5a94c;
   --error: #f07a70;
   --success: #5bc48b;
+
+  --elev-float: 0 10px 30px rgb(0 0 0 / 0.5);
+  --elev-card: 0 20px 40px rgb(0 0 0 / 0.4);
+  --elev-cta: 0 16px 28px rgb(180 140 255 / 0.2);
+  --overlay: rgb(0 0 0 / 0.6);
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f3f2ef;
-  --surface: #ffffff;
-  --surface-2: #eceae6;
-  --border: #e0ddd7;
-  --ink: #1a1a1a;
-  --ink-muted: #47443f;
-  --primary: #ee7a14;
-  --primary-ink: #1a1a1a;
-  --focus: #1d5fa8;
-
-  --card-peach: #f9b27c;
-  --card-yellow: #f7dd72;
-  --card-lilac: #d9c4f5;
-  --card-mint: #bfebb0;
-  --card-sky: #bbddf7;
-
-  --income: #1f7a4d;
-  --expense: #b3261e;
-  --transfer: #2f6690;
-  --owed-pending: #8f5400;
-  --owed-settled: #5b7f66;
-
-  --place-wishlist: #6d5bb5;
-  --place-visited: #1f7a4d;
-  --place-revisit: #c27a1a;
-  --place-blacklist: #6b6b6b;
-
-  --party-abid: #2f6fb0;
-  --party-x: #b8466d;
-  --party-shared: #5e8040;
-
-  --warn: #b26a00;
-  --error: #b3261e;
-  --success: #1f7a4d;
-}
-
-/* "Ikuti sistem": same light values when the OS prefers light. */
-@media (prefers-color-scheme: light) {
+/* "Ikuti sistem": same dark values when the OS prefers dark. */
+@media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
-    color-scheme: light;
-    --bg: #f3f2ef;
-    --surface: #ffffff;
-    --surface-2: #eceae6;
-    --border: #e0ddd7;
-    --ink: #1a1a1a;
-    --ink-muted: #47443f;
-    --primary: #ee7a14;
-    --primary-ink: #1a1a1a;
-    --focus: #1d5fa8;
+    color-scheme: dark;
+    --bg: #0e0023;
+    --surface: #1a0a38;
+    --surface-2: #241048;
+    --input-bg: #241048;
+    --border: #34205a;
+    --ink: #f4f0ff;
+    --ink-muted: #b3a9c9;
 
-    --card-peach: #f9b27c;
-    --card-yellow: #f7dd72;
-    --card-lilac: #d9c4f5;
-    --card-mint: #bfebb0;
-    --card-sky: #bbddf7;
+    --primary: #b48cff;
+    --primary-ink: #0e0023;
+    --primary-deep: #1c0045;
+    --primary-soft: #2e1a5c;
+    --focus: #b48cff;
 
-    --income: #1f7a4d;
-    --expense: #b3261e;
-    --transfer: #2f6690;
-    --owed-pending: #8f5400;
-    --owed-settled: #5b7f66;
+    --card-peach: #3a2418;
+    --card-yellow: #3a3418;
+    --card-lilac: #2b2340;
+    --card-mint: #1f3a24;
+    --card-sky: #1b2f40;
 
-    --place-wishlist: #6d5bb5;
-    --place-visited: #1f7a4d;
-    --place-revisit: #c27a1a;
-    --place-blacklist: #6b6b6b;
+    --income: #5bc48b;
+    --expense: #f07a70;
+    --transfer: #7fb3e0;
+    --owed-pending: #e5a94c;
+    --owed-settled: #8fb59a;
 
-    --party-abid: #2f6fb0;
-    --party-x: #b8466d;
-    --party-shared: #5e8040;
+    --place-wishlist: #a797e6;
+    --place-visited: #5bc48b;
+    --place-revisit: #e8a85a;
+    --place-blacklist: #a0a0a0;
 
-    --warn: #b26a00;
-    --error: #b3261e;
-    --success: #1f7a4d;
+    --party-abid: #7db2f0;
+    --party-x: #e98cab;
+    --party-shared: #a3c77f;
+
+    --warn: #e5a94c;
+    --error: #f07a70;
+    --success: #5bc48b;
+
+    --elev-float: 0 10px 30px rgb(0 0 0 / 0.5);
+    --elev-card: 0 20px 40px rgb(0 0 0 / 0.4);
+    --elev-cta: 0 16px 28px rgb(180 140 255 / 0.2);
+    --overlay: rgb(0 0 0 / 0.6);
   }
 }
 
@@ -127,12 +176,17 @@
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-input: var(--input-bg);
   --color-border: var(--border);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-primary: var(--primary);
   --color-primary-ink: var(--primary-ink);
+  --color-primary-deep: var(--primary-deep);
+  --color-primary-soft: var(--primary-soft);
   --color-focus: var(--focus);
+  --color-hero-ink: var(--hero-ink);
+  --color-hero-ink-muted: var(--hero-ink-muted);
   --color-card-peach: var(--card-peach);
   --color-card-yellow: var(--card-yellow);
   --color-card-lilac: var(--card-lilac);
@@ -153,10 +207,26 @@
   --color-warn: var(--warn);
   --color-error: var(--error);
   --color-success: var(--success);
+  --color-overlay: var(--overlay);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --radius-sm: 8px;
-  --radius-md: 16px;
-  --radius-lg: 28px;
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --radius-input: 20px;
+  --shadow-float: var(--elev-float);
+  --shadow-card: var(--elev-card);
+  --shadow-cta: var(--elev-cta);
+  --ease-soft: var(--motion-ease);
+}
+
+@utility bg-hero {
+  background-image: var(--gradient-hero);
+}
+
+@utility bg-cta {
+  background-image: var(--gradient-cta);
 }
 
 body {
