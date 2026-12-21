@@ -1,0 +1,1 @@
+ALTER TABLE "institution" ADD COLUMN "category" text GENERATED ALWAYS AS (case when kind in ('dompet_digital', 'paylater') then 'pembayaran_digital' else 'bank' end) STORED NOT NULL;

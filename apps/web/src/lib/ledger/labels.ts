@@ -49,3 +49,8 @@ export const INSTITUTION_KIND_LABELS: Record<string, string> = {
   dompet_digital: "Dompet digital",
   paylater: "Paylater",
 };
+
+export const INSTITUTION_CATEGORY_LABELS: Record<string, string> = {
+  bank: "Bank",
+  pembayaran_digital: "Pembayaran digital",
+};

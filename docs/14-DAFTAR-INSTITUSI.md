@@ -4,6 +4,17 @@ Status: Draft untuk ditinjau Abid. Daftar bank dan dompet digital yang bisa dipi
 
 Id adalah slug untuk nama file logo (`apps/web/public/logos/<id>.png`) dan, bila disetujui, kunci di database.
 
+## Kategori utama
+
+Selain jenis, setiap institusi punya **kategori** yang diturunkan otomatis oleh database dari jenisnya (kolom `institution.category`, tidak bisa tidak sinkron):
+
+| Kategori | Jenis yang termasuk |
+|---|---|
+| Bank | bank_konvensional, bank_syariah, bank_daerah, bank_digital |
+| Pembayaran digital | dompet_digital, paylater |
+
+Bank digital seperti Jago dan SeaBank tetap berkategori Bank, karena berizin bank. GoPay, DANA, dan OVO adalah uang elektronik, bukan bank.
+
 ## Ringkasan jenis
 
 | Jenis | Arti | Contoh |

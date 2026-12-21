@@ -29,6 +29,13 @@
       "when": 1797868707592,
       "tag": "0003_institution",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797870642437,
+      "tag": "0004_institution_category",
+      "breakpoints": true
     }
   ]
 }

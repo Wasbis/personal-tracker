@@ -19,3 +19,8 @@ export function institutionKindsFor(type: string): readonly string[] {
       return [];
   }
 }
+
+/** Same rule the database uses for `institution.category`. */
+export function institutionCategoryOf(kind: string): "bank" | "pembayaran_digital" {
+  return kind === "dompet_digital" || kind === "paylater" ? "pembayaran_digital" : "bank";
+}

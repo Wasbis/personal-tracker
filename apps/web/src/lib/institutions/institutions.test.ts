@@ -8,6 +8,7 @@ import * as schema from "@/lib/db/schema";
 import { INSTITUTIONS } from "@/lib/db/institutions-data";
 import { seed, type Db } from "@/lib/db/seed";
 import { createAccount, getAccount } from "@/lib/ledger/accounts";
+import { institutionCategoryOf } from "@/lib/ledger/constants";
 import {
   approveInstitutionRequest,
   listInstitutionRequests,
@@ -37,6 +38,17 @@ describe("institution seed", () => {
   it("seeds the whole list once, even when run again", async () => {
     await seed(db);
     expect((await listInstitutions(db)).length).toBe(INSTITUTIONS.length);
+  });
+
+  it("derives the category from the kind: banks versus digital payment", async () => {
+    const all = await listInstitutions(db);
+    const cat = (code: string) => all.find((i) => i.code === code)?.category;
+    expect(cat("bca")).toBe("bank");
+    expect(cat("bsi")).toBe("bank");
+    expect(cat("jago")).toBe("bank"); // a digital bank is still a bank
+    expect(cat("gopay")).toBe("pembayaran_digital");
+    expect(cat("kredivo")).toBe("pembayaran_digital");
+    expect(all.every((i) => i.category === institutionCategoryOf(i.kind))).toBe(true);
   });
 
   it("filters by account type", async () => {

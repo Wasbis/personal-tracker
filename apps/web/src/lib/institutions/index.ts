@@ -7,12 +7,12 @@ import type { Db } from "@/lib/db/types";
 import { institutionKindsFor } from "@/lib/ledger/constants";
 import { LedgerError } from "@/lib/ledger/errors";
 
-export type InstitutionOption = { id: string; code: string; name: string; kind: string; logoPath: string | null };
+export type InstitutionOption = { id: string; code: string; name: string; kind: string; category: string; logoPath: string | null };
 
 /** Active institutions in display order. With `accountType`, only the kinds that fit that account type. */
 export async function listInstitutions(db: Db, accountType?: string): Promise<InstitutionOption[]> {
   const rows = await db
-    .select({ id: institution.id, code: institution.code, name: institution.name, kind: institution.kind, logoPath: institution.logoPath })
+    .select({ id: institution.id, code: institution.code, name: institution.name, kind: institution.kind, category: institution.category, logoPath: institution.logoPath })
     .from(institution)
     .where(eq(institution.active, true))
     .orderBy(asc(institution.sortOrder), asc(institution.name));

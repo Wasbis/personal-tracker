@@ -462,6 +462,7 @@ Tidak ada migrasi data historis; ledger lama tetap utuh.
 | Tabel atau kolom | Isi |
 |---|---|
 | `institution` | `code` (unik, slug), `name`, `kind` (bank_konvensional, bank_syariah, bank_daerah, bank_digital, dompet_digital, paylater), `logo_path` (boleh null), `sort_order`, `active`. Diisi seed dari docs/14 |
+| `institution.category` | Kolom turunan (generated, stored): `pembayaran_digital` bila jenis dompet_digital atau paylater, selain itu `bank`. Migrasi 0004 |
 | `institution_request` | Permintaan menambah institusi: `requested_by_user_id`, `name`, `kind` (opsional), `note`, `status` (pending, approved, rejected), `resolved_institution_id`, `admin_note`, `resolved_at` |
 | `account.institution_id` | Opsional. Kecocokan dengan `account.type` dicek di layanan (bank hanya bank, ewallet hanya dompet digital, credit bank atau paylater, cash tanpa institusi) |
 | `user.role` | `owner` (default) atau `member`. Hanya owner yang memproses `institution_request` |

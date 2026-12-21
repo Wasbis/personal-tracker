@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { InstitutionLogo } from "@/components/ui/institution-logo";
 import { inputClass } from "@/components/ui/form";
 import type { InstitutionOption } from "@/lib/institutions";
-import { INSTITUTION_KIND_LABELS } from "@/lib/ledger/labels";
+import { institutionCategoryOf } from "@/lib/ledger/constants";
+import { INSTITUTION_CATEGORY_LABELS, INSTITUTION_KIND_LABELS } from "@/lib/ledger/labels";
 
 /** Bottom sheet picker with logos and search. Submits the chosen id as `name`. Native selects cannot show logos. */
 export function InstitutionPicker({
@@ -38,7 +39,7 @@ export function InstitutionPicker({
   const q = query.trim().toLowerCase();
   const shown = q ? options.filter((o) => o.name.toLowerCase().includes(q) || o.code.includes(q)) : options;
   const groups = Object.entries(INSTITUTION_KIND_LABELS)
-    .map(([kind, label]) => ({ kind, label, items: shown.filter((o) => o.kind === kind) }))
+    .map(([kind, label]) => ({ kind, label, category: institutionCategoryOf(kind), items: shown.filter((o) => o.kind === kind) }))
     .filter((g) => g.items.length > 0);
 
   const pick = (id: string) => {
@@ -98,9 +99,12 @@ export function InstitutionPicker({
                 Tidak dipilih
               </button>
 
-              {groups.map((g) => (
+              {groups.map((g, i) => (
                 <section key={g.kind} aria-label={g.label}>
-                  <h3 className="sticky top-0 bg-bg px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">{g.label}</h3>
+                  {i === 0 || groups[i - 1].category !== g.category ? (
+                    <h3 className="mt-3 border-b border-border px-3 pb-1 pt-2 text-sm font-bold">{INSTITUTION_CATEGORY_LABELS[g.category]}</h3>
+                  ) : null}
+                  <h4 className="sticky top-0 bg-bg px-3 py-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">{g.label}</h4>
                   <ul>
                     {g.items.map((o) => (
                       <li key={o.id}>

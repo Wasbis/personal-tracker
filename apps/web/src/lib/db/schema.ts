@@ -41,6 +41,7 @@ export const INSTITUTION_KINDS = [
   "dompet_digital",
   "paylater",
 ] as const;
+export const INSTITUTION_CATEGORIES = ["bank", "pembayaran_digital"] as const;
 export const INSTITUTION_REQUEST_STATUS = ["pending", "approved", "rejected"] as const;
 
 const list = (values: readonly string[]) => values.map((v) => `'${v}'`).join(", ");
@@ -106,6 +107,10 @@ export const institution = pgTable(
     code: text("code").notNull().unique(),
     name: text("name").notNull(),
     kind: text("kind").notNull(),
+    // Derived from kind by the database so the two can never disagree: banks versus digital payment (wallets, paylater).
+    category: text("category")
+      .notNull()
+      .generatedAlwaysAs(sql`case when kind in ('dompet_digital', 'paylater') then 'pembayaran_digital' else 'bank' end`),
     // Public path of the logo (for example /logos/bca.png). Null shows the initials instead.
     logoPath: text("logo_path"),
     sortOrder: integer("sort_order").notNull().default(0),
