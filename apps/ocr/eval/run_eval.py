@@ -227,7 +227,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="jalankan engine pada sampel lalu nilai")
-    r.add_argument("--engine", required=True, choices=["paddle", "tesseract"])
+    r.add_argument("--engine", required=True, choices=["rapidocr", "tesseract", "paddle"])
     r.add_argument("--samples", required=True)
     r.add_argument("--out", help="simpan hasil mentah (.json) dan ringkasan (.md); folder results/ tidak masuk git")
     s = sub.add_parser("score", help="nilai folder prediksi JSON yang sudah ada")

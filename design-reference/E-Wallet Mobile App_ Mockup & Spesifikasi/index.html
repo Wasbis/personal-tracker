@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Wallet Mobile App: Mockup &amp; Spesifikasi</title>
+<meta name="claude:search" content="Interactive mobile app mockup and spec sheet rebuilt pixel by pixel from an e-wallet Figma design. A phone frame with seven clickable screens (home, statistics, contacts, send money keypad, receipt, card carousel, card detail chart) plus a side panel listing measured design tokens, components, animations and data models. Purple fintech wallet UI and a blue credit card app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0e0023;--gray:#8c8a8e;--line:#e9e5ef;--acc:#6f12f6;--dk:#1c0045;--tile:#f7f5fa;--green:#35ce97;--page:#e9ebff;--b:#345afa;--e:#313131}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Inter,system-ui,sans-serif;background:var(--page);color:var(--ink);min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{padding:18px 28px 10px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
+.top h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.top p{font-size:13px;color:#615f7a;margin-top:2px}
+.ctrl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tg{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;cursor:pointer;user-select:none}
+.tg input{accent-color:var(--acc)}
+.rst{font-size:13px;font-weight:600;padding:8px 14px;border-radius:10px;background:#fff;border:1px solid #d6d9f5}
+.rst:hover{background:#f5f6ff}
+.nav-chips{padding:0 28px 14px;display:flex;flex-direction:column;gap:8px}
+.grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.grp b{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#615f7a;min-width:170px}
+.chip{font-size:13px;font-weight:500;padding:7px 13px;border-radius:999px;background:#fff;border:1px solid #d6d9f5;transition:.2s}
+.chip:hover{border-color:var(--acc)}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chip.b.on{background:var(--b);border-color:var(--b)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,540px);gap:28px;padding:6px 28px 40px;align-items:start}
+.pcol{position:sticky;top:12px;display:flex;justify-content:center;align-items:flex-start}
+.wrap{position:relative}
+.stage{width:375px;height:812px;transform-origin:top left;position:absolute;left:0;top:0}
+.phone{position:relative;width:375px;height:812px;overflow:hidden;background:#fff;isolation:isolate;transition:border-radius .4s;box-shadow:0 27px 113px rgba(49,49,49,.14)}
+.phone.a{border-radius:0}.phone.b{border-radius:60px;box-shadow:1px 26px 117px 18px rgba(0,0,0,.07)}
+@media(max-width:960px){.main{grid-template-columns:1fr}.pcol{position:static}.grp b{min-width:100%}}
+</style>
+<header class="top">
+  <div><h1>E-Wallet Mobile App: Mockup &amp; Spesifikasi</h1><p>Dibangun ulang dari Figma "E-Wallet Mobile App Design (Community)". Ukuran dan warna diukur dari design. Klik langsung di dalam HP.</p></div>
+  <div class="ctrl">
+    <label class="tg"><input type="checkbox" id="hotToggle"> Tampilkan area tap</label>
+    <button class="rst" id="resetBtn">Reset demo</button>
+  </div>
+</header>
+<div class="nav-chips">
+  <div class="grp"><b>App A: E-Wallet (ungu)</b><span id="chipsA" class="grp"></span></div>
+  <div class="grp"><b>App B: Cards &amp; Loans (biru)</b><span id="chipsB" class="grp"></span></div>
+</div>
+<div class="main">
+  <div class="pcol"><div class="wrap" id="wrap"><div class="stage" id="stage"><div class="phone a" id="phone">
+
+<!-- ============ shared ============ -->
+<style>
+.screen{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transform:translateX(28px);transition:opacity .35s ease,transform .4s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.screen.active{opacity:1;pointer-events:auto;transform:none;z-index:2}
+.screen.left{transform:translateX(-28px)}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.abs{position:absolute}
+.sb{position:absolute;top:0;left:0;right:0;height:44px;z-index:40;pointer-events:none;color:#fff}
+.sb.dark{color:#0e0023}
+.sb .t{position:absolute;left:28px;top:12px;font-size:15.5px;font-weight:600;letter-spacing:-.01em}
+.sb .r{position:absolute;right:24px;top:15px;display:flex;gap:5px;align-items:center}
+.hgrad{position:absolute;left:0;top:0;width:375px;height:305px;background:linear-gradient(52deg,#1c0044 0%,#4c00bb 100%)}
+.ic{display:inline-flex}.ic svg{width:100%;height:100%;display:block}
+.press{transition:transform .15s}.press:active{transform:scale(.95)}
+body.hot [data-tap]{outline:2px dashed #ff4fa0;outline-offset:2px;animation:hotp 1.4s infinite}
+@keyframes hotp{50%{outline-color:rgba(255,79,160,.25)}}
+.ibtn{position:absolute;width:44px;height:44px;border-radius:15px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.ibtn.g{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.28);color:#fff}
+.ibtn .ic{width:22px;height:22px}
+.htitle{position:absolute;left:0;right:0;top:70px;text-align:center;font-size:18px;font-weight:600;line-height:24px;pointer-events:none}
+.av{border-radius:50%;object-fit:cover;display:block;flex:none;background:#ddd}
+.hind{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#adadad;z-index:55;pointer-events:none;transition:background .3s}
+.hind.b{background:#191919}
+.rise>*{opacity:0;transform:translateY(14px)}
+.active .rise>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*70ms + 120ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+</style>
+
+<!-- ============ A1 HOME ============ -->
+<style>
+#w-home .scroll{background:#fff}
+#w-home .hero{position:absolute;left:0;top:0;width:375px;height:305px}
+#w-home .lab{position:absolute;top:112px;left:0;right:0;text-align:center;font-size:14px;color:rgba(255,255,255,.62);line-height:18px}
+#w-home .bal{position:absolute;top:136px;left:0;right:0;text-align:center;font-size:40px;font-weight:500;color:#fff;line-height:48px;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+#w-home .cover{position:absolute;left:0;top:258px;width:375px;height:700px;background:#fff;border-radius:32px 32px 0 0}
+#w-home .qa{position:absolute;left:24px;top:217px;width:327px;height:76px;border-radius:22px;background:#fff;box-shadow:0 10px 30px rgba(28,0,69,.16);display:grid;grid-template-columns:repeat(4,76px);justify-content:center}
+.qa button{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:500;color:var(--ink);padding-top:9px}
+.qa .ic{width:32px;height:32px;margin-bottom:8px}
+#w-home h3{position:absolute;left:24px;font-size:16px;font-weight:600;line-height:22px;color:var(--ink)}
+#w-home .seemore{position:absolute;right:24px;top:560px;font-size:14px;font-weight:600;color:var(--acc);line-height:22px;cursor:pointer}
+.cat{position:absolute;width:88px;text-align:center;font-size:12px;font-weight:500;line-height:16px;color:var(--ink);display:flex;flex-direction:column;align-items:center}
+.cat .t{width:54px;height:54px;border-radius:18px;background:var(--tile);display:flex;align-items:center;justify-content:center;margin-bottom:7px}
+.cat .t svg,.cat .t .ic{width:26px;height:26px}
+.promos{position:absolute;left:0;top:597px;width:375px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 24px;scrollbar-width:none;padding-bottom:160px}
+.promos::-webkit-scrollbar{display:none}
+.promo{flex:none;width:304px;height:190px;border-radius:22px;position:relative;overflow:hidden;color:#fff;scroll-snap-align:start}
+.promo h4{position:absolute;left:24px;top:33px;width:240px;font-size:23.5px;line-height:28px;font-weight:700;z-index:2}
+.promo p{position:absolute;left:24px;top:98px;width:205px;font-size:14px;line-height:20px;color:rgba(255,255,255,.7);z-index:2}
+.promo .c1{position:absolute;right:-6px;top:6px;width:36px;height:36px;border-radius:50%;background:#fbd09b}
+.promo .c2{position:absolute;left:210px;top:60px;width:150px;height:130px;border-radius:22px;background:rgba(255,255,255,.18);transform:rotate(-24deg)}
+.promo .c3{position:absolute;left:226px;top:158px;width:130px;height:90px;border-radius:22px;background:rgba(255,255,255,.18);transform:rotate(-24deg)}
+.promo .c4{position:absolute;left:236px;top:100px;width:44px;height:14px;border-radius:8px;background:rgba(255,255,255,.35);transform:rotate(-24deg)}
+.navw{position:absolute;left:0;right:0;bottom:0;height:93px;z-index:30;transform:translateY(200%);transition:transform .4s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.navw.show{transform:none;pointer-events:auto}
+.navw svg.sh{position:absolute;inset:0;width:375px;height:93px;filter:drop-shadow(0 -6px 22px rgba(28,0,69,.07))}
+.navw .ring{position:absolute;left:150.5px;top:-29px;width:74px;height:74px;border-radius:50%;background:var(--dk);transition:background .3s,box-shadow .3s}
+.navw.lt .ring{background:#fff;box-shadow:0 8px 30px rgba(111,18,246,.28)}
+.navw .fab{position:absolute;left:159px;top:-21px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 50% 20%,#a05cfd,#6f12f6 78%);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 8px 24px rgba(111,18,246,.45)}
+.navw .fab .ic{width:28px;height:28px}
+@keyframes pulse{0%{transform:scale(.95);opacity:.9}100%{transform:scale(1.55);opacity:0}}
+.navw .it{position:absolute;top:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--gray)}
+.navw .it .ic{width:28px;height:28px}
+.navw .it.on{color:var(--acc)}
+</style>
+<section class="screen" id="w-home">
+  <div class="scroll">
+    <div class="hero"><div class="hgrad"></div></div>
+    <div class="cover"></div>
+    <div class="lab">Available Balance</div><div class="bal" id="homeBal">$450.54</div>
+    <img class="av abs" src="img/george.png" width="44" height="44" style="left:24px;top:60px" data-tap alt="">
+    <button class="ibtn g press" style="left:308px;top:60px" data-tap data-toast="Notifikasi (tidak ada screen di design)"><i class="ic" data-ic="bellw"></i></button>
+    <div class="qa">
+      <button class="press" data-tap data-toast="Top Up (tidak ada screen di design)"><i class="ic" data-ic="q-topup"></i>Top Up</button>
+      <button class="press" data-tap data-go="w-contact"><i class="ic" data-ic="q-send"></i>Send</button>
+      <button class="press" data-tap data-toast="Request (tidak ada screen di design)"><i class="ic" data-ic="q-req"></i>Request</button>
+      <button class="press" data-tap data-toast="History (tidak ada screen di design)"><i class="ic" data-ic="q-hist"></i>History</button>
+    </div>
+    <h3 style="top:316px">Payment List</h3>
+    <div id="catGrid"></div>
+    <h3 style="top:560px">Promo &amp; Discount</h3><a class="seemore" data-tap data-toast="See more promo">See more</a>
+    <div class="promos">
+      <div class="promo" style="background:#1c0045"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><h4>Special Offer for Today's Top Up</h4><p>Get discount for every top up, transfer and payment</p></div>
+      <div class="promo" style="background:#20c3e5"><i class="c2" style="background:rgba(255,255,255,.2)"></i><h4>Special Offer for Today's Top Up</h4><p>Get discount for every top up</p></div>
+      <div class="promo" style="background:linear-gradient(150deg,#e22ce6,#6f12f6)"><i class="c2"></i><h4>Cashback 10% for Bills</h4><p>Pay electricity and internet bills</p></div>
+    </div>
+  </div>
+  <div class="sb"><span class="t">09:41</span><span class="r" data-sb></span></div>
+</section>
+
+<!-- ============ A2 STATISTIC ============ -->
+<style>
+#w-stat .ttl{position:absolute;top:59px;left:0;right:0;text-align:center;font-size:20px;font-weight:600;line-height:24px}
+#w-stat .l1{position:absolute;left:24px;top:116px;font-size:14px;color:var(--gray);line-height:18px}
+#w-stat .big{position:absolute;left:24px;top:142px;font-size:32px;font-weight:500;line-height:40px;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+#w-stat .ovt{position:absolute;left:24px;top:217px;font-size:20px;font-weight:700;line-height:26px}
+.dd{position:absolute;left:264px;top:212px;width:87px;height:34px;z-index:10}
+.ddb{width:100%;height:100%;border:1px solid var(--line);border-radius:12px;background:#fff;display:flex;align-items:center;padding-left:15px;gap:9px;font-size:13px;font-weight:500}
+.ddb .ic{width:14px;height:14px;transition:.25s}.dd.open .ddb .ic{transform:rotate(180deg)}
+.ddm{position:absolute;right:0;top:40px;background:#fff;border-radius:14px;box-shadow:0 14px 40px rgba(28,0,69,.2);padding:6px;min-width:110px;opacity:0;transform:translateY(-6px) scale(.96);pointer-events:none;transition:.2s;transform-origin:top right}
+.dd.open .ddm{opacity:1;transform:none;pointer-events:auto}
+.ddm button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:9px;font-size:14px}
+.ddm button:hover,.ddm button.on{background:#f1e9ff;color:var(--acc)}
+#barSvg{position:absolute;left:0;top:270px;overflow:visible}
+.bar{transform-box:fill-box;transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d)*80ms)}
+@keyframes grow{from{transform:scaleY(0)}}
+.legend{position:absolute;left:0;right:0;top:494px;display:flex;gap:26px;justify-content:center;font-size:14px;color:var(--gray);line-height:18px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.tip{position:absolute;background:var(--ink);color:#fff;font-size:11px;padding:6px 9px;border-radius:8px;pointer-events:none;opacity:0;transition:.2s;white-space:nowrap;z-index:5;line-height:1.5}
+.tip.show{opacity:1}
+.kpi{position:absolute;top:543px;height:154px;border-radius:22px;overflow:hidden;color:#fff}
+.kpi .circ{position:absolute;left:39px;top:15px;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.16)}
+.kpi .arc{position:absolute;left:-14px;top:-40px;width:100px;height:100px;border-radius:50%;border:1px solid rgba(255,255,255,.28)}
+.kpi .bd{position:absolute;left:23px;top:24px;width:27px;height:27px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.kpi .bd .ic{width:14px;height:14px}
+.kpi .ghost{position:absolute;left:88px;top:62px;width:62px;height:70px}
+.kpi small{position:absolute;left:20px;top:88px;font-size:13px;line-height:16px;color:rgba(255,255,255,.65)}
+.kpi strong{position:absolute;left:20px;top:112px;font-size:18px;font-weight:600;line-height:24px;font-variant-numeric:tabular-nums}
+</style>
+<section class="screen" id="w-stat">
+  <div class="scroll" style="overflow:hidden">
+    <div class="ttl">Statistic</div>
+    <div class="l1">Total Balance</div><div class="big" id="statBal">$21,350.54</div>
+    <div class="ovt">Overview</div>
+    <div class="dd" id="dd"><button class="ddb press" data-tap id="ddBtn"><span id="ddLbl">Month</span><i class="ic" data-ic="chev-down"></i></button>
+      <div class="ddm"><button data-r="Week">Week</button><button data-r="Month" class="on">Month</button><button data-r="Year">Year</button></div></div>
+    <svg id="barSvg" width="375" height="260" viewBox="0 270 375 260"></svg><div class="tip" id="tip"></div>
+    <div class="legend"><span><i style="background:var(--ink)"></i>Income</span><span><i style="background:var(--acc)"></i>Expense</span></div>
+    <div class="kpi" style="left:24px;width:156px;background:var(--dk)"><i class="circ"></i><i class="arc"></i><div class="bd" style="color:var(--dk)"><i class="ic" data-ic="arrow-down"></i></div><svg class="ghost" viewBox="0 0 62 70" fill="none" stroke="#1c0045" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M31 6v56M8 40l23 23 23-23"/></svg><small>Income</small><strong id="kInc">$18,548.99</strong></div>
+    <div class="kpi" style="left:196px;width:155px;background:var(--acc)"><i class="circ"></i><i class="arc"></i><div class="bd" style="color:var(--acc)"><i class="ic" data-ic="arrow-up"></i></div><svg class="ghost" viewBox="0 0 62 70" fill="none" stroke="#6f12f6" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M31 64V8M8 30L31 7l23 23"/></svg><small>Expense</small><strong id="kExp">$1,445.93</strong></div>
+  </div>
+  <div class="sb dark"><span class="t">09:41</span><span class="r" data-sb></span></div>
+</section>
+
+<!-- ============ A3 CONTACT ============ -->
+<style>
+#w-contact .scroll{padding-top:0}
+.search{position:absolute;left:24px;top:128px;width:327px;height:52px;border-radius:20px;background:#f8f8fa;display:flex;align-items:center;gap:10px;padding:0 17px;transition:.25s;border:1px solid transparent}
+.search:focus-within{background:#fff;border-color:var(--acc);box-shadow:0 0 0 4px rgba(111,18,246,.12)}
+.search .ic{width:20px;height:20px;color:var(--ink)}
+.search input{flex:1;border:0;background:none;outline:0;font:inherit;font-size:14px;color:var(--ink);min-width:0}
+.search input::placeholder{color:#a9a7ab}
+.cwrap{position:absolute;left:0;right:0;top:203px;padding-bottom:60px}
+.clab{margin:0 24px;font-size:14px;color:var(--gray);line-height:20px;height:20px}
+.crow{display:flex;gap:12px;align-items:center;height:68px;padding:0 24px;width:100%;text-align:left;transition:background .2s;margin-top:0}
+.crow:active{background:#f7f5fa}
+.crow b{display:block;font-size:16px;font-weight:600;line-height:20px;color:var(--ink)}.crow span{font-size:12px;color:var(--gray);display:block;margin-top:5px;line-height:16px}
+.crow.hide{display:none}
+.hr{height:1px;background:var(--line);margin:11px 24px 22px}
+.cwrap .clab:first-child{margin-bottom:12px}
+</style>
+<section class="screen" id="w-contact">
+  <div class="scroll">
+    <label class="search"><i class="ic" data-ic="search"></i><input id="cSearch" placeholder="Search contact" autocomplete="off"></label>
+    <div class="cwrap" id="cList"></div>
+  </div>
+  <button class="ibtn press" style="left:24px;top:60px" data-tap data-back><i class="ic" data-ic="back"></i></button><div class="htitle">Contact</div>
+  <div class="sb dark"><span class="t">09:41</span><span class="r" data-sb></span></div>
+</section>
+
+<!-- ============ A4 SEND ============ -->
+<style>
+#w-send .shw{position:absolute;left:0;top:128px;width:375px;height:700px;background:#fff;border-radius:32px 32px 0 0}
+.sel{position:absolute;left:24px;top:152px;width:327px;height:76px;border:1px solid var(--line);border-radius:20px;background:#fff;text-align:left}
+.sel .av{position:absolute;left:15px;top:15px}
+.sel b{position:absolute;left:71px;top:17px;font-size:15px;font-weight:600;line-height:20px}
+.sel span{position:absolute;left:71px;top:44px;font-size:12px;color:var(--gray);line-height:16px}
+.sel .ic{position:absolute;right:19px;top:27px;width:20px;height:20px}
+.amt{position:absolute;left:0;right:0;top:268px;text-align:center;font-size:48px;font-weight:500;line-height:64px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.amt.pop{animation:pop .22s}.amt.shake{animation:shake .4s;color:#e5484d}
+@keyframes pop{50%{transform:scale(1.05)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.key{position:absolute;width:86px;height:86px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--gray)}
+.key::after{content:"";position:absolute;width:56px;height:56px;border-radius:50%;background:rgba(111,18,246,.14);transform:scale(0);transition:transform .25s}
+.key:active::after{transform:scale(1);transition:none}
+.key span{position:relative;z-index:1}
+.key .ic{width:28px;height:28px;position:relative;z-index:1}
+.pbtn{position:absolute;left:24px;top:708px;width:327px;height:58px;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#a05cfd 0,transparent 70%),linear-gradient(180deg,#9954fc,#751cf8);color:#fff;font-size:16px;font-weight:600;box-shadow:0 16px 28px -4px rgba(117,28,248,.28);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:transform .15s}
+.pbtn:active{transform:scale(.97)}
+.pbtn.load{pointer-events:none}.pbtn.load span{opacity:0;position:absolute}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp .7s linear infinite;display:none}
+.pbtn.load .spin{display:block}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<section class="screen" id="w-send">
+  <div class="hgrad"></div><div class="shw"></div>
+  <button class="ibtn g press" style="left:24px;top:60px" data-tap data-back><i class="ic" data-ic="backw"></i></button><div class="htitle" style="color:#fff">Send Money</div>
+  <button class="sel press" id="selBtn" data-tap><img class="av" id="selAv" width="44" height="44" alt=""><b id="selName"></b><span id="selBank"></span><i class="ic" data-ic="chev-down"></i></button>
+  <div class="amt" id="amt">$120.24</div>
+  <div id="keys"></div>
+  <button class="pbtn" id="contBtn" data-tap><span>Continue</span><i class="spin"></i></button>
+  <div class="sb"><span class="t">09:41</span><span class="r" data-sb></span></div>
+</section>
+
+<!-- ============ A5 RECEIPT ============ -->
+<style>
+#w-receipt{background:#f5f5f5}
+#w-receipt .hgrad{height:305px}
+.rc{position:absolute;left:24px;top:128px;width:327px;height:507px;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 20px 40px rgba(28,0,69,.08);transform:translateY(40px);opacity:0}
+.active .rc{animation:rcin .7s .1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes rcin{to{transform:none;opacity:1}}
+.rc .dv{position:absolute;left:0;right:0;top:211px;height:1px;background:var(--line)}
+.ring{position:absolute;left:126px;top:32px;width:75px;height:75px;border-radius:50%;background:linear-gradient(180deg,#d9f3e8,#eefaf5);display:flex;align-items:center;justify-content:center}
+.ring::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--green);opacity:0}
+.active .ring::after{animation:rip 1.2s .5s ease-out}
+@keyframes rip{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+.ring i{width:54px;height:54px;border-radius:50%;background:linear-gradient(145deg,#41dcaa,#29bb87);display:flex;align-items:center;justify-content:center;transform:scale(0)}
+.active .ring i{animation:pi .5s .35s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes pi{to{transform:scale(1)}}
+.ring svg{width:28px;height:28px}
+.ring path{stroke-dasharray:30;stroke-dashoffset:30}
+.active .ring path{animation:dr .45s .75s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.rc h4{position:absolute;left:0;right:0;top:130px;text-align:center;font-size:16px;font-weight:700;line-height:20px}
+.rc .sub{position:absolute;left:62px;right:62px;top:158px;text-align:center;font-size:12px;color:var(--gray);line-height:15px}
+.rl{position:absolute;left:20px;font-size:14px;color:var(--gray);line-height:18px}
+.rv{position:absolute;right:20px;font-size:14px;font-weight:700;line-height:18px}
+.rcont{position:absolute;left:20px;right:20px;top:277px;height:66px;border:1px solid var(--line);border-radius:18px}
+.rcont .av{position:absolute;left:11px;top:12px}
+.rcont b{position:absolute;left:63px;top:12px;font-size:16px;font-weight:600;line-height:20px}.rcont span{position:absolute;left:63px;top:38px;font-size:12px;color:var(--gray);line-height:16px}
+.seed{position:absolute;left:0;right:0;top:449px;height:58px;background:#fafafa;font-size:15px;font-weight:600;text-align:left;padding-left:20px;display:flex;align-items:center;justify-content:space-between;padding-right:20px;transition:height .4s,top .4s}
+.seed .ic{width:18px;height:18px;transition:.3s}.seed.open .ic{transform:rotate(180deg)}
+.detail{position:absolute;left:0;right:0;top:507px;background:#fafafa;max-height:0;overflow:hidden;transition:max-height .4s ease}
+.detail.open{max-height:90px}
+.detail div{display:flex;justify-content:space-between;font-size:13px;padding:5px 20px}.detail span{color:var(--gray)}
+</style>
+<section class="screen" id="w-receipt">
+  <div class="hgrad"></div>
+  <button class="ibtn g press" style="left:24px;top:60px" data-tap data-back><i class="ic" data-ic="backw"></i></button><div class="htitle" style="color:#fff">Receipt</div>
+  <button class="ibtn g press" style="left:307px;top:60px" data-tap data-toast="Share receipt (native share sheet)"><i class="ic" data-ic="share"></i></button>
+  <div class="rc" id="rc">
+    <div class="ring"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div>
+    <h4>Transfer Successful!</h4><p class="sub">Your money has been transferred successfully!</p>
+    <div class="dv"></div>
+    <div class="rl" style="top:236px">Transfer Amount</div><div class="rv" style="top:236px" id="rAmt">$120.24</div>
+    <div class="rcont"><img class="av" id="rAv" width="40" height="40" alt=""><b id="rName"></b><span id="rBank"></span></div>
+    <div class="rl" style="top:367px">Date &amp; time</div><div class="rv" id="rDate" style="top:367px"></div>
+    <div class="rl" style="top:408px">No. Ref</div><div class="rv" id="rRef" style="top:408px"></div>
+    <button class="seed" id="seeBtn" data-tap>See Detail<i class="ic" data-ic="chev-down"></i></button>
+    <div class="detail" id="seeBox"><div><span>Admin fee</span><b>$0.00</b></div><div><span>Method</span><b>Bank Transfer</b></div><div><span>Status</span><b style="color:#29bb87">Success</b></div></div>
+  </div>
+  <button class="pbtn" id="doneBtn" data-tap><span>Done</span></button>
+  <div class="sb"><span class="t">09:41</span><span class="r" data-sb></span></div>
+</section>
+
+<!-- ============ B1 CARDS HOME ============ -->
+<style>
+.cb{font-family:Montserrat,Inter,sans-serif;color:#313131}
+#c-home,#c-detail{background:#fff}
+.bbg{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 340px 300px at 120% 38%,rgba(214,222,255,.55),transparent 70%),radial-gradient(ellipse 380px 300px at -10% 92%,rgba(255,238,224,.75),transparent 70%),radial-gradient(ellipse 300px 220px at 10% 8%,rgba(236,238,255,.7),transparent 70%)}
+#c-home .scroll,#c-detail .scroll{background:transparent}
+.gr{position:absolute;left:29px;top:66px;font-size:30px;line-height:36px;width:36px;text-align:center}
+.gt{position:absolute;left:69px;top:73px;font-size:18px;font-weight:600;line-height:22px;color:#313131}
+.gi{position:absolute;top:64px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.gi .ic{width:24px;height:24px}
+.cards{position:absolute;left:0;top:147px;width:375px;height:185px;display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 29px;scrollbar-width:none;scroll-padding-left:29px}
+.cards::-webkit-scrollbar{display:none}
+.vc{flex:none;width:296px;height:185px;border-radius:12px;color:#fff;position:relative;scroll-snap-align:start;border:2px solid #000;cursor:pointer;transition:transform .25s;font-family:Montserrat,sans-serif}
+.vc:active{transform:scale(.98)}
+.vc.k{background:#313131}.vc.bl{background:#345afa}
+.vc .visa{position:absolute;left:14px;top:18px;font-style:italic;font-weight:800;font-size:13px;letter-spacing:.01em}
+.vc .num{position:absolute;right:14px;top:16px;font-size:16px;font-weight:700;display:flex;gap:11px}
+.vc .num em{font-style:normal;letter-spacing:.36em;margin-right:-.3em}
+.vc .due{position:absolute;left:14px;top:107px;font-size:12px;font-weight:500;line-height:15px}.vc .due b{font-weight:600}
+.vc .am{position:absolute;left:14px;top:123px;font-size:32px;font-weight:600;line-height:40px;font-variant-numeric:tabular-nums}
+.vc .pay{position:absolute;left:218px;top:128px;width:60px;height:31px;background:#fff;border:1px solid #fff;border-radius:8px;color:#313131;font-size:10px;font-weight:600;box-shadow:0 4px 16px rgba(125,177,255,.47);font-family:Montserrat,sans-serif}
+.vc .pay:disabled{opacity:.7}
+.vc .early{position:absolute;left:250px;top:108px;font-size:8px;font-weight:700}
+.dots{position:absolute;left:140px;top:352px;display:flex}
+.dots i{width:24px;height:24px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dots i::before{content:"";width:8px;height:8px;border-radius:50%;background:#313131;transition:.3s}
+.dots i.on::before{background:#345afa;transform:scale(1.2)}
+.bt{position:absolute;left:30px;font-size:16px;font-weight:700;line-height:20px;color:#313131}
+.bills{position:absolute;left:0;top:442px;width:375px;display:flex;gap:32px;overflow-x:auto;padding:0 30px;scrollbar-width:none}.bills::-webkit-scrollbar{display:none}
+.bill{flex:none;width:48px;font-size:10px;font-weight:600;line-height:12px;text-align:center;color:#000;margin-right:0}
+.bill .t{width:48px;height:48px;margin:0 auto 4px;border-radius:8px;background:rgba(52,90,250,.04);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:center;transition:.2s}
+.bill .t .ic{width:30px;height:30px}
+.bill:active .t{transform:scale(.9);background:rgba(52,90,250,.12)}
+.bill span{display:block;white-space:nowrap;margin:0 -12px}
+.loans{position:absolute;left:0;top:594px;width:375px;display:flex;gap:16px;overflow-x:auto;padding:0 30px;scrollbar-width:none}.loans::-webkit-scrollbar{display:none}
+.loan{flex:none;display:flex;gap:24px;align-items:center;padding:12px;border-radius:12px;background:rgba(52,90,250,.04);border:1px solid #fff;backdrop-filter:blur(16px)}
+.loan .im{width:44px;height:44px;border-radius:8px;background:#fff;border:1px solid #fff;display:flex;align-items:center;justify-content:center;flex:none}
+.loan .col{display:flex;flex-direction:column;gap:8px;color:#1c1b26}
+.loan .r1{display:flex;justify-content:space-between;align-items:center;gap:20px}
+.loan .r1 b.p{font-size:13px;font-weight:600}
+.loan .nx{font-size:12px;font-weight:500;line-height:14px}.loan .nx b{display:block;font-weight:700}
+.loan .r2{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+.loan .r2 em{font-style:normal;font-weight:800}.loan .r2 em i{font-style:normal;color:#345afa}
+.pbar{height:4px;border-radius:1px;background:#313131;position:relative;overflow:hidden}
+.pbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:#345afa;border-radius:1px 0 0 1px;transition:width 1.1s .3s cubic-bezier(.2,.8,.2,1)}
+.fnav{position:absolute;left:25px;top:712px;width:325px;height:72px;border-radius:16px;background:rgba(52,90,250,.04);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #fff;box-shadow:3px 18px 41px rgba(255,255,255,.9);display:flex;justify-content:space-between;align-items:center;padding:0 22px;z-index:30;transform:translateY(160%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.fnav.show{transform:none}
+.fnav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:#313131}
+.fnav button .ic{width:24px;height:24px}
+.fnav button.on{font-weight:700}
+.fnav button.on .glow{position:absolute;left:-12px;top:-15px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,rgba(220,235,150,.45),transparent 65%);pointer-events:none}
+.fnav button.on .ic{filter:drop-shadow(0 4px 12px rgba(125,177,255,.47))}
+</style>
+<section class="screen cb" id="c-home">
+  <div class="bbg"></div>
+  <div class="gr">✌️</div><div class="gt">Hey George!</div>
+  <button class="gi press" style="left:257px" data-tap data-toast="Search (tab Search, tidak ada di design)"><i class="ic" data-ic="b-search"></i></button>
+  <button class="gi press" style="left:305px" data-tap data-toast="Notifications"><i class="ic" data-ic="b-bell"></i></button>
+  <div class="cards" id="cards"></div>
+  <div class="dots" id="dots"></div>
+  <div class="bt" style="top:410px">Bill Payments</div>
+  <div class="bills" id="bills"></div>
+  <div class="bt" style="top:562px">Active Loans</div><a class="bt" style="left:auto;right:30px;top:564px;font-size:12px;cursor:pointer" data-tap data-toast="See all loans">See all</a>
+  <div class="loans" id="loans"></div>
+</section>
+
+<!-- ============ B2 CARD DETAIL ============ -->
+<style>
+.seg{position:absolute;left:30px;top:112px;width:315px;height:53px;border-radius:12px;background:rgba(52,90,250,.04);border:1px solid #fff;backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.seg button{font-size:12px;font-weight:500;width:34px;text-align:center;position:relative;z-index:1;transition:color .25s;color:#313131;height:29px;display:flex;align-items:center;justify-content:center}
+.seg button:first-of-type{width:50px}
+.seg button:last-of-type{width:auto}
+.seg button.on{color:#fff;font-weight:700}
+.seg .pill{position:absolute;top:11px;height:29px;border-radius:8px;background:#313131;transition:left .3s cubic-bezier(.2,.8,.2,1),width .3s;z-index:0}
+#lineSvg{position:absolute;left:0;top:172px;overflow:visible}
+.ln{fill:none;stroke:#345afa;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ar{opacity:0;animation:fade .8s .5s forwards}@keyframes fade{to{opacity:1}}
+.spend{position:absolute;left:30px;top:409px;width:315px;height:86px;border-radius:12px;background:#313131;color:#fff;font-family:Montserrat,sans-serif}
+.spend small{position:absolute;left:20px;top:20px;font-size:10px;font-weight:600;line-height:12px}
+.spend strong{position:absolute;left:20px;top:38px;font-size:24px;font-weight:600;line-height:30px;font-variant-numeric:tabular-nums}
+.spend .dd2{position:absolute;right:20px;top:21px;font-size:10px;font-weight:500;line-height:12px}.spend .dd2 b{font-weight:600}
+.spend .pe{position:absolute;right:20px;top:39px;background:#345afa;color:#fff;font-size:10px;font-weight:600;padding:0 28px;height:27px;border-radius:8px;display:flex;align-items:center;white-space:nowrap}
+.txs{position:absolute;left:30px;top:564px;width:314px;border-radius:16px;background:rgba(52,90,250,.04);border:1px solid #fff;backdrop-filter:blur(16px);padding:20px 20px 120px}
+.tx{position:relative;height:50px;margin-bottom:40px;opacity:0;transform:translateX(18px)}
+.tx.in{animation:txin .5s forwards;animation-delay:calc(var(--i)*90ms)}
+@keyframes txin{to{opacity:1;transform:none}}
+.tx .lg{position:absolute;left:0;top:0;width:50px;height:50px;border-radius:8px;overflow:hidden}
+.tx .lg svg{width:100%;height:100%;display:block}
+.tx b{position:absolute;left:64px;top:6px;font-size:12px;font-weight:600;line-height:15px;color:#313131}
+.tx span{position:absolute;left:64px;top:26px;font-size:12px;font-weight:500;line-height:15px;color:#313131;white-space:pre}
+.tx .a{position:absolute;right:0;top:6px;font-size:14px;font-weight:500;line-height:17px;color:#1c1b26}
+</style>
+<section class="screen cb" id="c-detail">
+  <div class="bbg"></div>
+  <div class="scroll">
+    <button class="abs press" style="left:24px;top:56px;width:32px;height:32px" data-tap data-back><i class="ic" data-ic="b-back" style="width:32px;height:32px"></i></button>
+    <div class="seg" id="seg"><span class="pill" id="pill"></span></div>
+    <svg id="lineSvg" width="375" height="230" viewBox="0 172 375 230"></svg>
+    <div class="spend"><small>Total Spendings</small><strong id="spendAmt">$5,001.86</strong><div class="dd2">Due Date <b>10th Oct</b></div><div class="pe press" data-tap id="peBtn">PAY EARLY</div></div>
+    <div class="bt" style="top:528px">Recent Transactions</div>
+    <div class="txs" id="txs"></div>
+  </div>
+</section>
+
+<!-- shared overlays -->
+<style>
+.sheetbg{position:absolute;inset:0;background:rgba(14,0,35,.45);opacity:0;pointer-events:none;transition:.3s;z-index:70}
+.sheetbg.show{opacity:1;pointer-events:auto}
+.bsheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:12px 24px 40px;transform:translateY(105%);transition:transform .4s cubic-bezier(.2,.8,.2,1);z-index:71;max-height:75%;overflow-y:auto}
+.bsheet.show{transform:none}
+.bsheet .crow{padding:0}
+.grab{width:42px;height:5px;border-radius:3px;background:#dcd9e6;margin:0 auto 18px}
+.bsheet h3{font-size:18px;font-weight:700;margin-bottom:14px}
+.toast{position:absolute;left:24px;right:24px;bottom:110px;background:var(--ink);color:#fff;font-size:13px;padding:12px 16px;border-radius:14px;z-index:90;text-align:center;opacity:0;transform:translateY(14px);transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.okc{width:64px;height:64px;border-radius:50%;background:linear-gradient(145deg,#41dcaa,#29bb87);margin:10px auto 14px;display:flex;align-items:center;justify-content:center;animation:pi .5s cubic-bezier(.3,1.6,.5,1)}
+</style>
+    <div class="navw" id="navA">
+      <svg class="sh" viewBox="0 0 375 93"><path d="M0,30 Q0,0 30,0 H136 C146,0 148,8 151.4,16 A37,37 0 0 0 223.6,16 C227,8 229,0 239,0 H345 Q375,0 375,30 V93 H0Z" fill="#fff"/></svg>
+      <div class="ring"></div>
+      <button class="it press" style="left:23px" data-nav="w-home" data-tap><i class="ic" data-ic="n-home"></i></button>
+      <button class="it press" style="left:87px" data-nav="w-stat" data-tap><i class="ic" data-ic="n-stat"></i></button>
+      <button class="it press" style="left:243px" data-toast="Aktivitas (tidak ada di design)" data-tap><i class="ic" data-ic="n-list"></i></button>
+      <button class="it press" style="left:306px" data-toast="Profile (tidak ada di design)" data-tap><i class="ic" data-ic="n-user"></i></button>
+      <button class="fab" data-tap data-toast="Scan QR (kamera, tidak ada screen di design)"><i class="ic" data-ic="scan"></i></button>
+    </div>
+    <div class="fnav cb" id="navB"><button class="on" data-tap data-nav="c-home"><i class="glow"></i><i class="ic" data-ic="bn-home"></i>Home</button><button data-tap data-toast="Search (tidak ada di design)"><i class="ic" data-ic="bn-search"></i>Search</button><button data-tap data-toast="Wallet (tidak ada di design)"><i class="ic" data-ic="bn-wallet"></i>Wallet</button><button data-tap data-toast="Profile (tidak ada di design)"><i class="ic" data-ic="bn-prof"></i>Profile</button></div>
+    <div class="hind" id="hind"></div>
+    <div class="sheetbg" id="sbg"></div><div class="bsheet" id="bsheet"></div><div class="toast" id="toast"></div>
+  </div></div></div></div>
+  <aside class="spec" id="spec"></aside>
+</div>
+
+<style>
+.spec{background:#fff;border-radius:24px;box-shadow:0 20px 50px -20px rgba(28,0,69,.25);overflow:hidden;min-width:0}
+.tabs{display:flex;gap:4px;padding:10px 10px 0;background:#f4f5ff;border-bottom:1px solid #e1e3f7;overflow-x:auto}
+.tabs button{padding:11px 15px;font-size:13px;font-weight:600;color:#615f7a;border-radius:10px 10px 0 0;white-space:nowrap}
+.tabs button.on{background:#fff;color:var(--acc);box-shadow:0 -2px 0 var(--acc) inset}
+.sp-body{padding:22px 24px 30px;max-height:calc(100vh - 150px);overflow-y:auto}
+.sp-body h2{font-size:20px;font-weight:700;margin-bottom:4px}
+.sp-body .meta{font-size:13px;color:#615f7a;margin-bottom:18px;line-height:1.5}
+.sp-body h4{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--acc);margin:22px 0 8px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;font-size:13px;line-height:1.5;padding:9px 0;border-bottom:1px solid #f0eef7}
+.kv:last-child{border:0}.kv b{font-weight:600}.kv span{color:#3b3552}
+.sp-body code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#f1eefc;padding:1px 5px;border-radius:5px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.swc{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #ece9f8;border-radius:12px;font-size:12px;text-align:left;width:100%}
+.swc i{width:30px;height:30px;border-radius:9px;flex:none;border:1px solid rgba(0,0,0,.08)}
+.swc b{display:block;font-weight:600}.swc span{color:#615f7a;font-family:ui-monospace,Menlo,monospace}
+pre{background:#12002e;color:#e9defc;font-size:12px;line-height:1.55;padding:14px 16px;border-radius:14px;overflow-x:auto;margin-top:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#615f7a;padding:6px 8px 6px 0;border-bottom:1px solid #e8e6f4}
+.tbl td{padding:8px 8px 8px 0;border-bottom:1px solid #f0eef7;vertical-align:top;color:#3b3552}
+.tbl td:first-child{font-weight:600;color:var(--ink)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;margin:6px 0 4px}
+.flow span{background:#f1eefc;color:#4b02b3;padding:5px 10px;border-radius:8px;font-weight:600}.flow em{color:#aaa;font-style:normal}
+.note{font-size:12.5px;line-height:1.55;background:#fff8e8;border:1px solid #f6e3b4;color:#6b4a00;padding:10px 12px;border-radius:12px;margin:10px 0}
+.note.ok{background:#e9f8f1;border-color:#bfe8d5;color:#0d6a47}
+.copied{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+.copied.show{opacity:1}
+@media(max-width:960px){.sp-body{max-height:none}}
+</style>
+<div class="copied" id="copied"></div>
+
+<script>
+/* ---------- icons ---------- */
+const S1=(d,c='currentColor',w=1.8)=>`<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const Q=(d,blob='#ede2fd')=>`<svg viewBox="0 0 32 32" fill="none" stroke="#6f13f5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="19" r="9.5" fill="${blob}" stroke="none"/>${d}</svg>`;
+const ICONS={
+ bellw:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3.500a6 6 0 0 0-6 6v4.500l-1.700 3h15.400l-1.700-3V9.500a6 6 0 0 0-6-6z"/><path d="M10 19.500h4a2 2 0 0 1-4 0z"/></svg>',
+ 'q-topup':Q('<path d="M6 12.500a3 3 0 0 1 3-3h8.500l2 3.500h1a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" transform="translate(-0.5,-2)"/><circle cx="9" cy="24" r="3.200" fill="#fff"/><path d="M9 22.500v3M7.500 24h3" stroke-width="1.6"/>'),
+ 'q-send':Q('<path d="M22.500 14.500A8 8 0 1 1 15 8"/><path d="M19 4.500h6v6M25 4.500l-7 7"/><text x="10" y="21.500" font-size="11" font-weight="700" fill="#6f13f5" stroke="none" font-family="Inter">$</text>'),
+ 'q-req':Q('<path d="M22.500 14.500A8 8 0 1 1 15 8"/><path d="M26 11V5h-6M26 5l-7 7"/><text x="10" y="21.500" font-size="11" font-weight="700" fill="#6f13f5" stroke="none" font-family="Inter">$</text>'),
+ 'q-hist':Q('<path d="M6.500 16A9.500 9.500 0 1 0 10 8.500"/><path d="M5.500 6v5h5M16 11v5.500l3.500 2"/>'),
+ 'c-wifi':'<svg viewBox="0 0 26 26"><rect x="2" y="2" width="22" height="22" rx="5" fill="#f33b3b"/><path d="M6.500 11a9.500 9.500 0 0 1 13 0M9 14a6 6 0 0 1 8 0" stroke="#fff" stroke-width="1.800" fill="none" stroke-linecap="round"/><circle cx="13" cy="17.500" r="1.300" fill="#fff"/></svg>',
+ 'c-bolt':'<svg viewBox="0 0 26 26"><path d="M15 2L5.500 15h6.500L10.500 24 20.500 10.500H14z" fill="#ffb23e"/></svg>',
+ 'c-ticket':'<svg viewBox="0 0 26 26"><path d="M4 6.500h18a2 2 0 0 1 2 2v2.500a2.500 2.500 0 0 0 0 4v2.500a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V15a2.500 2.500 0 0 0 0-4V8.500a2 2 0 0 1 2-2z" fill="#52c41a"/><path d="M9.500 9v1.500M9.500 12.300v1.600M9.500 15.500v1.500M16.500 9v1.500M16.500 12.300v1.600M16.500 15.500v1.500" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/></svg>',
+ 'c-brief':'<svg viewBox="0 0 26 26"><rect x="2.500" y="7.500" width="21" height="15" rx="2.500" fill="#20c3e5"/><path d="M9.500 7.500V5.500a1.500 1.500 0 0 1 1.500-1.500h4A1.500 1.500 0 0 1 16.500 5.500v2" stroke="#20c3e5" stroke-width="1.600" fill="none"/><path d="M13 11.500v7M9.500 15h7" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/></svg>',
+ 'c-phone':'<svg viewBox="0 0 26 26"><rect x="6.500" y="2" width="13" height="22" rx="3" fill="#6f12f6"/><circle cx="13" cy="20.500" r="1.200" fill="#fff"/><rect x="9" y="5" width="8" height="1.600" rx=".8" fill="#fff" opacity=".0"/></svg>',
+ 'c-bill':'<svg viewBox="0 0 26 26"><path d="M5 3h12a3 3 0 0 1 3 3v17l-2.500-1.800L15 23l-2.500-1.800L10 23l-2.500-1.800L5 23z" fill="#2a52f5"/><circle cx="19.500" cy="6.500" r="3" fill="#2a52f5"/><path d="M8.500 9h6M8.500 12.500h4" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/></svg>',
+ 'c-cart':'<svg viewBox="0 0 26 26"><path d="M2 4h3.500l1 3h16.500l-2 8.500H9.500L6 4" fill="#e22ce6" stroke="#e22ce6" stroke-width="1.600" stroke-linejoin="round"/><circle cx="10" cy="21" r="1.800" fill="#e22ce6"/><circle cx="19" cy="21" r="1.800" fill="#e22ce6"/><path d="M8.500 10.500h12" stroke="#fff" stroke-width="1.200"/></svg>',
+ 'c-grid':'<svg viewBox="0 0 26 26" fill="#6f12f6"><rect x="3.500" y="3.500" width="8" height="8" rx="2.500"/><rect x="14.500" y="3.500" width="8" height="8" rx="2.500"/><rect x="3.500" y="14.500" width="8" height="8" rx="2.500"/><rect x="14.500" y="14.500" width="8" height="8" rx="2.500"/></svg>',
+ 'n-home':'<svg viewBox="0 0 28 28" fill="currentColor"><path d="M14 3.500l9 7.500v10.500a2 2 0 0 1-2 2h-4v-7h-6v7H7a2 2 0 0 1-2-2V11z" transform="translate(0,-.5)"/></svg>',
+ 'n-home-o':'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l9-8 9 8v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M11 23v-6h6v6"/></svg>',
+ 'n-stat':'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="20" height="20" rx="4.500"/><path d="M10 19v-6M14 19V9M18 19v-3"/></svg>',
+ 'n-stat-f':'<svg viewBox="0 0 28 28"><rect x="3.500" y="3.500" width="21" height="21" rx="5" fill="currentColor"/><path d="M10 19v-5M14 19V9M18 19v-3" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/></svg>',
+ 'n-list':'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="18" height="20" rx="4.500"/><path d="M10 11h8M10 15h8M10 19h5"/></svg>',
+ 'n-user':'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="9" r="4.500"/><ellipse cx="14" cy="21" rx="8" ry="3.200"/></svg>',
+ scan:'<svg viewBox="0 0 28 28" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V7a3 3 0 0 1 3-3h3M18 4h3a3 3 0 0 1 3 3v3M24 18v3a3 3 0 0 1-3 3h-3M10 24H7a3 3 0 0 1-3-3v-3"/><rect x="9" y="10" width="10" height="8" rx="2.500"/><path d="M9 14h10"/></svg>',
+ back:S1('<path d="M14.500 5.500L8 12l6.500 6.500"/>','currentColor',1.8),
+ backw:S1('<path d="M14.500 5.500L8 12l6.500 6.500"/>','#fff',1.8),
+ 'chev-down':S1('<path d="M6 9.500l6 6 6-6"/>','currentColor',2),
+ search:S1('<circle cx="11" cy="11" r="6.800"/><path d="M16.200 16.200L20.500 20.500"/>'),
+ share:S1('<circle cx="18" cy="5.500" r="2.800"/><circle cx="6" cy="12" r="2.800"/><circle cx="18" cy="18.500" r="2.800"/><path d="M8.600 10.700l6.800-3.800M8.600 13.300l6.800 3.800"/>','#fff',1.8),
+ 'arrow-down':S1('<path d="M12 5v14M6 13l6 6 6-6"/>','currentColor',2.600),
+ 'arrow-up':S1('<path d="M12 19V5M6 11l6-6 6 6"/>','currentColor',2.600),
+ backsp:'<svg viewBox="0 0 28 28" fill="none" stroke="#8c8a8e" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="14" r="12"/><path d="M15.500 9.500L11 14l4.500 4.500"/></svg>',
+ 'b-search':S1('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>','#191919',1.7),
+ 'b-bell':S1('<path d="M6 17v-6a6 6 0 0 1 12 0v6l1.500 2h-15z"/><path d="M10 21.500a2 2 0 0 0 4 0"/>','#191919',1.7),
+ 'b-back':S1('<path d="M15 5l-7 7 7 7"/>','#000',2),
+ 'bn-home':'<svg viewBox="0 0 24 24"><path d="M12 2.500l9 7.500v10a1.500 1.500 0 0 1-1.500 1.500H15v-7H9v7H4.500A1.500 1.500 0 0 1 3 20V10z" fill="#345afa"/></svg>',
+ 'bn-search':S1('<circle cx="11" cy="11" r="7"/><path d="M16.500 16.500L21 21"/>','#191919',1.800),
+ 'bn-wallet':S1('<rect x="3" y="5" width="18" height="15" rx="1.500"/><path d="M3 9h18M15 13h6v4h-6a2 2 0 0 1 0-4z"/>','#191919',1.800),
+ 'bn-prof':S1('<rect x="4" y="3" width="16" height="18" rx="1.500"/><circle cx="12" cy="10" r="2.800"/><path d="M7 18c.8-2.300 2.500-3.200 5-3.200s4.200.9 5 3.200"/>','#191919',1.800),
+ 'bi-bolt':S1('<circle cx="12" cy="11" r="5"/><path d="M12.800 8l-2.200 3.600h2.600L12 15M12 2v2M3 11h2M19 11h2M5.500 4.500l1.400 1.400M18.500 4.500l-1.400 1.400M9.500 17.500h5M10 19.800h4"/>','#191919',1.300),
+ 'bi-wifi':S1('<path d="M3.500 10a12 12 0 0 1 17 0M6.500 13a8 8 0 0 1 11 0M9.500 16a4 4 0 0 1 5 0"/><circle cx="12" cy="19" r=".8" fill="#191919"/><path d="M13 5.500l-1.700 2.800h2.400l-1.500 2.700" stroke-width="1.100"/>','#191919',1.300),
+ 'bi-tv':S1('<rect x="3.500" y="7.500" width="17" height="12" rx="2"/><path d="M9 3.500l3 4 3-4M12.800 10.500L10.800 14h2.400l-1 3"/>','#191919',1.300),
+ 'bi-phone':S1('<rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M12.800 8l-2 3.500h2.400l-1 3.500"/>','#191919',1.300),
+ 'bi-ott':S1('<rect x="4" y="6" width="16" height="12" rx="3"/><path d="M10 9.500v5l4.500-2.500z" fill="#191919"/><path d="M4 21h16" stroke-width="1"/>','#191919',1.300),
+ car:'<svg viewBox="0 0 64 24" width="40" height="16"><path d="M3 17c0-3 2-4.500 5-5.200l8-3.800c6-2.200 20-2.200 26 0l8 3.800c4 .7 7 2 7 5.200v1H3z" fill="#1c2a73"/><path d="M17 9.500c6-1.800 24-1.800 30 0l4.500 3H13z" fill="#8fa8ff" opacity=".85"/><circle cx="16" cy="19" r="4" fill="#111"/><circle cx="48" cy="19" r="4" fill="#111"/></svg>',
+ iphone:'<svg viewBox="0 0 30 40" width="26" height="34"><rect x="2" y="1" width="26" height="38" rx="6" fill="#2a2830"/><rect x="4" y="3" width="22" height="34" rx="4.500" fill="#8f7fb0"/><rect x="11" y="5" width="8" height="2.600" rx="1.300" fill="#111"/><circle cx="21" cy="12" r="3.500" fill="#2a2830" opacity=".8"/><circle cx="10" cy="12" r="3.500" fill="#2a2830" opacity=".8"/></svg>'
+};
+const ic=n=>ICONS[n]||'';
+const fillIcons=(root=document)=>root.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
+fillIcons();
+const sbHtml=`<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.500" width="3" height="6.500" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><path d="M2 6.500a14 14 0 0 1 20 0M6 11a8 8 0 0 1 12 0"/><circle cx="12" cy="15.500" r="1.500" fill="currentColor"/></svg><svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.500" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="19" height="8" rx="2.200" fill="currentColor"/><rect x="24" y="4" width="1.800" height="4" rx=".9" fill="currentColor" opacity=".5"/></svg>`;
+document.querySelectorAll('[data-sb]').forEach(e=>e.innerHTML=sbHtml);
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const money=(n,d=2)=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),1900)}
+function countTo(el,from,to,dur=900,fmt=money){const s=performance.now();(function f(n){const k=Math.min(1,(n-s)/dur),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(f)})(s)}
+
+/* ---------- data ---------- */
+const contacts=[
+ {n:'Clarissa Bates',b:'0002 1887 2532',g:1,i:'clarissa'},{n:'Thomas Diwantara',b:'0002 1333 2572',g:1,i:'thomas'},{n:'Mark Johnson',b:'0002 1487 2522',g:1,i:'mark'},{n:'Anisa Bella',b:'0202 1587 2511',g:1,i:'anisa'},
+ {n:'Angelina Johnson',b:'0002 1227 2451',g:2,i:'angelina'},{n:'Johan Crafton',b:'0002 1111 5122',g:2,i:'johan'},{n:'Ariana Marnisa',b:'1102 1637 0230',g:2,i:'ariana'}];
+const cats=[['Internet','c-wifi'],['Electricity','c-bolt'],['Voucher','c-ticket'],['Assurance','c-brief'],['Mobile Credit','c-phone'],['Bill','c-bill'],['Merchant','c-cart'],['More','c-grid']];
+const barData={
+ Month:{l:['Jan','Feb','Mar','Apr','Jun','Jul'],e:[10.5,16.8,22.7,6.8,3.4,16.8],i:[21.2,36.3,27.8,19.8,24.6,22],inc:18548.99,exp:1445.93},
+ Week:{l:['Mon','Tue','Wed','Thu','Fri','Sat'],e:[4,9,6,12,8,15],i:[10,14,18,16,22,25],inc:3120.40,exp:612.15},
+ Year:{l:['2021','2022','2023','2024','2025','2026'],e:[18,24,31,28,35,39],i:[26,33,38,37,40,40],inc:152340.00,exp:98210.55}};
+const LINE1W='M29.5,366 C29.5,366 63.6,341.800 85.800,334.500 C106.200,327.700 118.900,328.600 140,324.500 C151.900,322.200 159.400,323.400 170.500,318.500 C181.100,313.800 194.500,301 194.500,301 C194.500,301 209.800,288.400 224,285 C239.500,281.300 244.700,284 256,278 C268.600,271.300 274,264.100 281.500,252 C288.100,241.500 289.500,233.500 293,220.500 C296.400,207.900 305,195.500 305,195.500';
+const lines={
+ '1W':{l:['MON','TUE','WED','THR','FRI','SAT'],v:[0,.95,1.2,2,2.45,5],t:'5K'},
+ '1M':{l:['WK1','WK2','WK3','WK4','WK5','WK6'],v:[.4,1.1,1.9,2.6,3.9,4.4],t:'4.4K'},
+ '3M':{l:['JUL','AUG','SEP','OCT','NOV','DEC'],v:[.8,1.7,1.4,2.9,3.6,4.8],t:'4.8K'},
+ '6M':{l:['APR','MAY','JUN','JUL','AUG','SEP'],v:[1.2,.9,2.1,2.4,3.8,4.1],t:'4.1K'},
+ '1Y':{l:['Q1','Q2','Q3','Q4','Q1','Q2'],v:[.6,1.8,2.2,3.4,3.1,4.7],t:'4.7K'},
+ 'ALL':{l:['2021','2022','2023','2024','2025','2026'],v:[.3,1,2.3,2.9,4.2,5],t:'5K'}};
+const txs=[['Netflix','21 Sept  - 13:01','$19.00','nf'],['Shopping','20 Sept  - 18:43','$65.99','mc'],['Starbucks','20 Sept  - 16:04','$19.99','sb'],['Spotify','19 Sept  - 09:12','$9.99','sp']];
+const logos={
+ nf:'<svg viewBox="0 0 50 50"><rect width="50" height="50" fill="#000"/><path d="M17 10h6l10 20V10h0v30h-6L17 20z" fill="#e50914" transform="translate(0,0)"/><path d="M17 10h6v26l-6 4z" fill="#b20710"/><path d="M27 14l6 12v14l-6-4z" fill="#b20710" opacity="0"/><path d="M33 10h0v30l-6-4V22z" fill="#e50914"/><path d="M17 10l6 0 10 20v10h-6L17 20z" fill="#e50914" opacity="0"/></svg>',
+ mc:'<svg viewBox="0 0 50 50"><rect width="50" height="50" fill="#000"/><path d="M25 17l1.200 2.700 2.900.3-2.200 2 .7 2.900-2.600-1.500-2.600 1.500.7-2.900-2.200-2 2.900-.3z" fill="#e21a2c"/><text x="25" y="32" text-anchor="middle" font-size="8" fill="#fff" font-family="Georgia,serif" font-style="italic">macy\'s inc</text></svg>',
+ sb:'<svg viewBox="0 0 50 50"><rect width="50" height="50" fill="#00704a"/><circle cx="25" cy="25" r="17" fill="#fff"/><circle cx="25" cy="25" r="13.500" fill="#00704a"/><circle cx="25" cy="25" r="9" fill="#fff"/><path d="M20 28c1.500-5 8.500-5 10 0M22 22.500c.8-2.500 5.200-2.500 6 0" stroke="#00704a" stroke-width="1.800" fill="none" stroke-linecap="round"/><path d="M22 14l3 3 3-3" stroke="#fff" stroke-width="2.500" fill="none"/></svg>',
+ sp:'<svg viewBox="0 0 50 50"><rect width="50" height="50" fill="#1db954"/><circle cx="25" cy="25" r="14" fill="#000"/><path d="M17 21.500c5.500-1.800 11.500-1.200 16 1.500M18 26c4.800-1.400 9.800-.9 13.800 1.400M19 30.200c4-1 7.800-.6 11 1.200" stroke="#1db954" stroke-width="2.200" fill="none" stroke-linecap="round"/></svg>'};
+const loansD=[['car','$399/M','Model X','5th Oct',48,60,144],['iphone','$49/M','Iphone 14 Max Pro','10th Oct',48,60,96]];
+const cardsD=[{k:'k',n:'3854'},{k:'bl',n:'3854'},{k:'k',n:'7710'},{k:'bl',n:'2468'}];
+const cardAmt=[5001.86,2553.86,1180.5,760.2];
+const bills=[['Electricity Bill','bi-bolt'],['Internet Recharge','bi-wifi'],['Cable Bill','bi-tv'],['Mobile Recharge','bi-phone'],['OTT Bill','bi-ott']];
+const S={bal:450.54,shown:450.54,c:contacts[0],amt:'120.24',due:5001.86,range:'Month',lr:'1W'};
+
+/* ---------- screens / nav ---------- */
+const A=['w-home','w-stat','w-contact','w-send','w-receipt'],B=['c-home','c-detail'];
+const names={'w-home':'Home','w-stat':'Statistic','w-contact':'Contact','w-send':'Send Money','w-receipt':'Receipt','c-home':'Home','c-detail':'Card Detail'};
+let cur=null,stack=[];
+A.forEach(id=>$('#chipsA').insertAdjacentHTML('beforeend',`<button class="chip" data-jump="${id}">${names[id]}</button>`));
+B.forEach(id=>$('#chipsB').insertAdjacentHTML('beforeend',`<button class="chip b" data-jump="${id}">${names[id]}</button>`));
+function go(id,back){
+  if(id===cur)return;
+  const o=cur&&$('#'+cur),n=$('#'+id);
+  if(o){o.classList.remove('active');o.classList.toggle('left',!back);if(back)o.classList.remove('left')}
+  n.classList.remove('left');
+  if(back){n.style.transition='none';n.style.transform='translateX(-28px)';n.offsetWidth;n.style.transition='';n.style.transform=''}
+  n.classList.add('active');cur=id;
+  $$('.chip').forEach(c=>c.classList.toggle('on',c.dataset.jump===id));
+  const isB=B.includes(id);
+  $('#phone').classList.toggle('a',!isB);$('#phone').classList.toggle('b',isB);$('#hind').classList.toggle('b',isB);
+  const mainA=id==='w-home'||id==='w-stat',mainB=id==='c-home';
+  $('#navA').classList.toggle('show',mainA);$('#navA').classList.toggle('lt',id==='w-stat');
+  $('#navB').classList.toggle('show',mainB);
+  const nh=$('#navA [data-nav="w-home"]'),ns=$('#navA [data-nav="w-stat"]');
+  nh.classList.toggle('on',id==='w-home');ns.classList.toggle('on',id==='w-stat');
+  nh.firstElementChild.innerHTML=ic(id==='w-home'?'n-home':'n-home-o');ns.firstElementChild.innerHTML=ic(id==='w-stat'?'n-stat-f':'n-stat');
+  enter(id);renderSpec();
+}
+function enter(id){
+  if(id==='w-home'){countTo($('#homeBal'),S.shown,S.bal,1000);S.shown=S.bal}
+  if(id==='w-stat'){drawBars();countTo($('#statBal'),0,21350.54,900)}
+  if(id==='w-contact'){$('#cSearch').value='';filterC('')}
+  if(id==='w-send')renderSend();
+  if(id==='w-receipt')renderReceipt();
+  if(id==='c-home'){$$('.pbar i').forEach(i=>i.style.width='0');setTimeout(()=>$$('.pbar i').forEach(i=>i.style.width=i.dataset.w+'%'),60)}
+  if(id==='c-detail'){drawLine();movePill();$$('.tx').forEach(t=>{t.classList.remove('in');t.offsetWidth;t.classList.add('in')})}
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go],[data-back],[data-toast],[data-nav],[data-jump]');if(!t)return;
+  if(t.dataset.jump){stack=[];go(t.dataset.jump)}
+  else if(t.dataset.go){stack.push(cur);go(t.dataset.go)}
+  else if(t.dataset.back!==undefined){go(stack.pop()||(A.includes(cur)?'w-home':'c-home'),true)}
+  else if(t.dataset.nav){stack=[];go(t.dataset.nav)}
+  else if(t.dataset.toast)toast(t.dataset.toast);
+});
+
+/* ---------- A1 ---------- */
+$('#catGrid').innerHTML=cats.map((c,i)=>{const x=[29-17,117-17,205-17,293-17][i%4]-0,y=(i<4?353:446);return `<button class="cat press" style="left:${x}px;top:${y}px" data-tap data-toast="${c[0]} (tidak ada screen di design)"><span class="t">${ic(c[1])}</span>${c[0].replace(' ','<br>')}</button>`}).join('');
+$$('#catGrid .t').forEach(t=>t.querySelector('svg').parentElement.classList.add('ic'));
+
+/* ---------- A2 ---------- */
+function drawBars(){
+  const d=barData[S.range],svg=$('#barSvg');let h='';
+  [[40,280],[30,321],[20,362],[10,403],[0,443]].forEach(([k,y])=>{h+=`<line x1="52" x2="351" y1="${y}" y2="${y}" stroke="#e6e3ec" stroke-dasharray="5 5"/><text x="24" y="${y+5}" font-size="14" fill="#8c8a8e" font-family="Inter">${k}k</text>`});
+  d.l.forEach((m,i)=>{const x0=66+51*i,he=d.e[i]*4.1+5,hi=d.i[i]*4.1+5;
+    h+=`<g class="grp2" data-i="${i}" style="cursor:pointer"><rect x="${x0-8}" y="274" width="46" height="180" fill="transparent"/><rect class="bar" style="--d:${i}" x="${x0}" y="${448-he}" width="12" height="${he}" rx="6" fill="#6f12f6"/><rect class="bar" style="--d:${i+.5}" x="${x0+18}" y="${448-hi}" width="12" height="${hi}" rx="6" fill="#0e0023"/></g><text x="${x0+14.5}" y="476" text-anchor="middle" font-size="14" fill="#8c8a8e" font-family="Inter">${m}</text>`});
+  svg.innerHTML=h;
+  $('#kInc').textContent=money(d.inc);$('#kExp').textContent=money(d.exp);
+  svg.querySelectorAll('.grp2').forEach(g=>g.addEventListener('click',ev=>{ev.stopPropagation();const i=+g.dataset.i,tp=$('#tip');tp.innerHTML=`<b>${d.l[i]}</b><br>Income $${d.i[i].toFixed(1)}k<br>Expense $${d.e[i].toFixed(1)}k`;tp.style.left=Math.min(290,66+51*i-10)+'px';tp.style.top=(448-Math.max(d.i[i],d.e[i])*4.1-70)+'px';tp.classList.add('show');clearTimeout(tp.t);tp.t=setTimeout(()=>tp.classList.remove('show'),2200)}));
+}
+$('#ddBtn').addEventListener('click',e=>{e.stopPropagation();$('#dd').classList.toggle('open')});
+document.addEventListener('click',()=>$('#dd').classList.remove('open'));
+$$('.ddm button').forEach(b=>b.addEventListener('click',()=>{S.range=b.dataset.r;$('#ddLbl').textContent=S.range;$$('.ddm button').forEach(x=>x.classList.toggle('on',x===b));drawBars()}));
+
+/* ---------- A3 ---------- */
+function rowHtml(c,i){return `<button class="crow press" data-i="${i}" data-n="${c.n.toLowerCase()}" data-tap><img class="av" src="img/${c.i}.png" width="44" height="44" alt=""><div><b>${c.n}</b><span>Bank - ${c.b}</span></div></button>`}
+$('#cList').innerHTML=`<div class="clab" id="l1">Recent Contact</div>`+contacts.filter(c=>c.g==1).map(c=>rowHtml(c,contacts.indexOf(c))).join('')+`<div class="hr" id="hr"></div><div class="clab" id="l2">Recent Contact</div>`+contacts.filter(c=>c.g==2).map(c=>rowHtml(c,contacts.indexOf(c))).join('');
+function filterC(q){q=q.trim().toLowerCase();$$('#cList .crow').forEach(r=>r.classList.toggle('hide',!r.dataset.n.includes(q)));
+  [['l1',1],['l2',2]].forEach(([id,g])=>{const any=$$('#cList .crow').some(r=>!r.classList.contains('hide')&&contacts[+r.dataset.i].g==g);$('#'+id).style.display=any?'':'none'});
+  $('#hr').style.display=($('#l1').style.display===''&&$('#l2').style.display==='')?'':'none'}
+$('#cSearch').addEventListener('input',e=>filterC(e.target.value));
+$('#cList').addEventListener('click',e=>{const r=e.target.closest('.crow');if(!r)return;S.c=contacts[+r.dataset.i];stack.push('w-contact');go('w-send')});
+
+/* ---------- A4 ---------- */
+const keyList=['1','2','3','4','5','6','7','8','9','.','0','del'];
+$('#keys').innerHTML=keyList.map((k,i)=>{const cx=[65,188,311][i%3],cy=[391,476,562,648][Math.floor(i/3)];return `<button class="key" style="left:${cx-43}px;top:${cy-43}px" data-k="${k}" data-tap>${k==='del'?`<i class="ic" data-ic="backsp"></i>`:`<span>${k}</span>`}</button>`}).join('');
+fillIcons($('#keys'));
+function fmtAmt(){let [a,b]=S.amt.split('.');a=Number(a).toLocaleString('en-US');return '$'+a+(S.amt.includes('.')?'.'+(b||''):'')}
+function renderSend(){const c=S.c;$('#selAv').src='img/'+c.i+'.png';$('#selName').textContent=c.n;$('#selBank').textContent='Bank - '+c.b;$('#amt').textContent=fmtAmt();$('#contBtn').classList.remove('load')}
+$('#keys').addEventListener('click',e=>{const b=e.target.closest('.key');if(!b)return;const k=b.dataset.k;let a=S.amt;
+  if(k==='del'){a=a.slice(0,-1)||'0'}
+  else if(k==='.'){if(!a.includes('.'))a+='.'}
+  else{const[x,y]=a.split('.');if(y!==undefined&&y.length>=2)return;if(y===undefined&&x.replace(/^0$/,'').length>=7)return;a=(a==='0')?k:a+k}
+  S.amt=a;const el=$('#amt');el.textContent=fmtAmt();el.classList.remove('pop','shake');el.offsetWidth;el.classList.add('pop')});
+$('#contBtn').addEventListener('click',()=>{const v=parseFloat(S.amt),el=$('#amt');
+  if(!v){el.classList.remove('shake');el.offsetWidth;el.classList.add('shake');toast('Masukkan nominal dulu');return}
+  if(v>S.bal){el.classList.remove('shake');el.offsetWidth;el.classList.add('shake');toast('Saldo tidak cukup ('+money(S.bal)+')');return}
+  $('#contBtn').classList.add('load');setTimeout(()=>{stack.push('w-send');go('w-receipt')},950)});
+$('#selBtn').addEventListener('click',()=>openSheet(`<h3>Pilih penerima</h3>`+contacts.map((c,i)=>rowHtml(c,i)).join(''),'pick'));
+
+/* ---------- A5 ---------- */
+function renderReceipt(){const c=S.c,d=new Date();
+  $('#rAmt').textContent=money(parseFloat(S.amt));$('#rAv').src='img/'+c.i+'.png';$('#rName').textContent=c.n;$('#rBank').textContent='Bank - '+c.b;
+  $('#rDate').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  S.ref=S.ref||String(Math.floor(1e13+Math.random()*9e13));$('#rRef').textContent=S.ref;$('#seeBox').classList.remove('open');$('#seeBtn').classList.remove('open');$('#seeBtn').style.top='449px';$('#seeBox').style.top='507px'}
+$('#seeBtn').addEventListener('click',()=>{const o=$('#seeBox').classList.toggle('open');$('#seeBtn').classList.toggle('open',o)});
+$('#doneBtn').addEventListener('click',()=>{S.bal=Math.round((S.bal-parseFloat(S.amt))*100)/100;S.ref=null;S.amt='120.24';stack=[];go('w-home',true);setTimeout(()=>toast('Saldo diperbarui: '+money(S.bal)),700)});
+
+/* ---------- B1 ---------- */
+function drawCards(){
+  $('#cards').innerHTML=cardsD.map((c,i)=>`<div class="vc ${c.k}" data-tap data-i="${i}"><span class="visa">VISA</span><span class="num"><em>****</em><span>${c.n}</span></span><div class="due">Due Date <b>10th Oct</b></div><div class="early">EARLY</div><div class="am">${money(i===0&&S.due===0?0:i===0?S.due:cardAmt[i])}</div><button class="pay" data-pay="${i}" ${(i===0&&S.due===0)?'disabled':''}>${(i===0&&S.due===0)?'PAID':'PAY'}</button></div>`).join('');
+  $('#dots').innerHTML=cardsD.map((_,i)=>`<i class="${i?'':'on'}" data-d="${i}"></i>`).join('');
+}
+$('#cards').addEventListener('scroll',e=>{const x=e.target,i=Math.round(x.scrollLeft/318);$$('#dots i').forEach((d,k)=>d.classList.toggle('on',k===i))});
+$('#dots').addEventListener('click',e=>{const d=e.target.closest('i');if(d)$('#cards').scrollTo({left:d.dataset.d*318,behavior:'smooth'})});
+$('#cards').addEventListener('click',e=>{const p=e.target.closest('[data-pay]');if(p){e.stopPropagation();openPay(+p.dataset.pay);return}const c=e.target.closest('.vc');if(c){stack.push('c-home');go('c-detail')}});
+$('#bills').innerHTML=bills.map(b=>`<button class="bill press" data-tap data-toast="${b[0]} (tidak ada screen di design)"><div class="t"><i class="ic">${ic(b[1])}</i></div>${b[0].split(' ').map(w=>`<span>${w}</span>`).join('')}</button>`).join('');
+$('#loans').innerHTML=loansD.map(l=>`<div class="loan" data-tap><div class="im">${ic(l[0])}</div><div class="col" style="width:${l[6]}px"><div class="r1"><b class="p">${l[1]}</b><div class="nx">NEXT<b>${l[3]}</b></div></div><div class="r2"><span>${l[2]}</span><em><i>${l[4]}</i>/${l[5]}</em></div><div class="pbar"><i data-w="${Math.round(l[4]/l[5]*100)}"></i></div></div></div>`).join('');
+
+/* ---------- B2 ---------- */
+const keys=Object.keys(lines);
+$('#seg').insertAdjacentHTML('beforeend',keys.map(k=>`<button data-r="${k}" data-tap class="${k===S.lr?'on':''}">${k}</button>`).join(''));
+function movePill(){const b=$('#seg .on'),p=$('#pill');if(!b)return;p.style.left=b.offsetLeft+'px';p.style.width=b.offsetWidth+'px'}
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lr=b.dataset.r;$$('#seg button').forEach(x=>x.classList.toggle('on',x===b));movePill();drawLine()});
+function smooth(p){let d=`M${p[0][0]},${p[0][1]}`;for(let i=1;i<p.length;i++){const[x0,y0]=p[i-1],[x1,y1]=p[i],m=(x1-x0)/2;d+=` C${x0+m},${y0} ${x1-m},${y1} ${x1},${y1}`}return d}
+function drawLine(){const d=lines[S.lr],X=[30,84,141,195,249,306],LX=[41,84,141,195,249,306];let h='<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#345afa" stop-opacity=".08"/><stop offset="1" stop-color="#ffb070" stop-opacity=".03"/></linearGradient></defs>';
+  for(let k=0;k<=5;k++){const y=366-k*34;h+=`<line x1="30" x2="306" y1="${y}" y2="${y}" stroke="#e4e4ea"/>`}
+  X.forEach(x=>h+=`<line y1="196" y2="366" x1="${x}" x2="${x}" stroke="#e4e4ea"/>`);
+  [4,3,2,1].forEach(k=>h+=`<text x="327" y="${366-k*34+3.5}" text-anchor="middle" font-size="10" font-weight="500" fill="#313131" font-family="Montserrat">${k}K</text>`);
+  d.l.forEach((l,i)=>h+=`<text x="${LX[i]}" y="${382}" text-anchor="middle" font-size="10" font-weight="500" fill="#313131" font-family="Montserrat">${l}</text>`);
+  const pts=d.v.map((v,i)=>[X[i],366-v*34]);
+  const path=S.lr==='1W'?LINE1W:smooth(pts);
+  h+=`<path class="ar" d="${path} L305,366 L29.5,366Z" fill="url(#ag)"/><path id="lp" class="ln" d="${path}"/>`;
+  const ey=pts[5][1];
+  h+=`<g id="tagG" style="transition:transform .5s;transform:translateY(${ey-196}px)"><path d="M307,196 L315,187 H343 a2,2 0 0 1 2,2 V203 a2,2 0 0 1 -2,2 H315 Z" fill="#313131"/><text x="328" y="200" text-anchor="middle" font-size="12" font-weight="600" fill="#fff" font-family="Montserrat">${d.t}</text></g>`;
+  $('#lineSvg').innerHTML=h;const lp=$('#lp'),L=lp.getTotalLength();lp.style.strokeDasharray=L;lp.style.strokeDashoffset=L;lp.getBoundingClientRect();lp.style.transition='stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1)';lp.style.strokeDashoffset=0}
+$('#peBtn').addEventListener('click',()=>openPay(0));
+$('#txs').innerHTML=txs.map((t,i)=>`<div class="tx" style="--i:${i}" data-tap><div class="lg">${logos[t[3]]}</div><b>${t[0]}</b><span>${t[1]}</span><div class="a">${t[2]}</div></div>`).join('');
+
+/* ---------- sheet ---------- */
+function openSheet(h,mode){$('#bsheet').innerHTML=`<div class="grab"></div>`+h;$('#bsheet').dataset.mode=mode||'';$('#sbg').classList.add('show');$('#bsheet').classList.add('show')}
+function closeSheet(){$('#sbg').classList.remove('show');$('#bsheet').classList.remove('show')}
+$('#sbg').addEventListener('click',closeSheet);
+$('#bsheet').addEventListener('click',e=>{const r=e.target.closest('.crow');if(r&&$('#bsheet').dataset.mode==='pick'){S.c=contacts[+r.dataset.i];closeSheet();renderSend()}});
+function openPay(i){if(i!==0){toast('Demo: hanya kartu pertama yang aktif');return}if(S.due===0){toast('Tagihan sudah lunas');return}
+  openSheet(`<h3 class="cb">Pay Early</h3><div class="cb" style="display:flex;justify-content:space-between;font-size:14px;padding:10px 0;border-bottom:1px solid #eee"><span style="color:#777">Card</span><b>VISA **** 3854</b></div><div class="cb" style="display:flex;justify-content:space-between;font-size:14px;padding:10px 0;border-bottom:1px solid #eee"><span style="color:#777">Due date</span><b>10th Oct</b></div><div class="cb" style="display:flex;justify-content:space-between;font-size:14px;padding:10px 0 20px"><span style="color:#777">Amount</span><b style="font-size:20px">${money(S.due)}</b></div><button class="pbtn cb" style="position:relative;left:0;top:0;width:100%;background:#345afa;box-shadow:0 12px 24px rgba(52,90,250,.3)" id="payOk"><span>Confirm payment</span><i class="spin"></i></button>`,'pay');
+  $('#payOk').onclick=function(){this.classList.add('load');setTimeout(()=>{$('#bsheet').innerHTML=`<div class="grab"></div><div class="okc"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></div><h3 class="cb" style="text-align:center">Payment successful</h3><p class="cb" style="text-align:center;color:#777;font-size:13px">Tagihan kartu VISA 3854 sudah lunas.</p>`;S.due=0;drawCards();$('#spendAmt').textContent='$0.00';setTimeout(closeSheet,1500)},1000)}}
+
+/* ---------- spec panel ---------- */
+const kv=(a)=>a.map(([k,v])=>`<div class="kv"><b>${k}</b><span>${v}</span></div>`).join('');
+const SPEC={
+'w-home':{t:'A1 · Home (E-Wallet)',m:'Frame 375 x 812. Semua nilai diukur dari pixel design (frame ini berupa gambar di Figma, jadi tidak ada layer untuk dibaca).',s:[
+ ['Frame & header',[['Frame','375 x 812, status bar 09:41 putih, home indicator 134x5 radius 3 abu <code>#ADADAD</code> (bottom 8)'],['Header gradient','area 375 x 305, <code>linear-gradient(52deg, #1C0044 0%, #4C00BB 100%)</code> (gelap kiri bawah, terang kanan atas)'],['Avatar','44x44 bulat, x24 y60'],['Bell button','44x44 radius 15, x308 y60, border putih 28%, bg putih 4%, ikon lonceng putih solid'],['Label saldo','"Available Balance" 14/400, putih 62%, center, y112'],['Nominal','$450.54 40/500 putih center, y136, tabular nums']]],
+ ['Quick action card',[['Posisi','x24 y217, 327 x 76, radius 22 putih, shadow 0 10 30 <code>#1C0045</code> 16%'],['Grid','4 kolom lebar 76 (pusat x ±74, 150, 226, 302)'],['Ikon','32x32 outline ungu <code>#6F13F5</code> 2.2px + blob bulat <code>#EDE2FD</code> bergeser kiri bawah'],['Label','13/500 ink <code>#0E0023</code>, y273 (center)'],['Item','Top Up, Send, Request, History']]],
+ ['Payment List',[['Judul','"Payment List" 18/600 ink, x24 y316'],['Tile','54x54 radius 18 bg <code>#F7F5FA</code>, kolom x29, 117, 205, 293 (pitch 88), baris y353 dan y446'],['Ikon','solid berwarna 26px: Internet <code>#F33B3B</code>, Electricity <code>#FFB23E</code>, Voucher <code>#52C41A</code>, Assurance <code>#20C3E5</code>, Mobile Credit <code>#6F12F6</code>, Bill <code>#2A52F5</code>, Merchant <code>#E22CE6</code>, More <code>#6F12F6</code>'],['Label','13/500 center, 9px di bawah tile, "Mobile Credit" 2 baris']]],
+ ['Promo & Discount',[['Header','"Promo & Discount" 18/600 y560, "See more" 14/600 <code>#6F12F6</code> rata kanan'],['Kartu','x24 y597, 304 x ±190, radius 22, gap 16, scroll-snap. Kartu 1 <code>#1C0045</code>, kartu 2 <code>#20C3E5</code>'],['Teks','judul 22/700 putih line-height 28 (x48, y632), deskripsi 14 putih 70% di bawahnya'],['Dekorasi','lingkaran <code>#FBD09B</code> 42px di pojok kanan atas, 2 persegi rotasi -24deg putih 18%, pill putih 35%']]],
+ ['Bottom nav',[['Bentuk','tinggi 93 mulai y719, putih, radius atas 30, dengan lekukan (notch) radius 37 untuk FAB'],['FAB','58px gradient radial <code>#A05CFD</code>→<code>#6F12F6</code>, ring gelap <code>#1C0045</code> 74px di sekelilingnya, glow ungu di bawah'],['Ikon','28px: Home (solid ungu saat aktif), Statistic, List, Profile. Tidak aktif abu <code>#8C8A8E</code>'],['Posisi','pusat ikon x45, x109, x265, x328, y750']]],
+ ['Interaksi & Animasi',[['Saldo','count-up 1000ms ease-out'],['Send','ke Contact'],['Lainnya','Top Up, Request, History, kategori: toast (tidak ada screen di design)'],['Promo','scroll-snap horizontal'],['FAB','ring berdenyut 2.4s loop']]]]},
+'w-stat':{t:'A2 · Statistic',m:'Posisi bar dan kartu diukur langsung dari pixel (bar 12px, pitch 51px).',s:[
+ ['Layout',[['Judul','"Statistic" 20/600 center, y59'],['Total Balance','label 14 abu <code>#8C8A8E</code> y116; nominal 32/500 y142'],['Overview','20/700, x24 y217'],['Dropdown','x264 y212, 87 x 34, radius 12, border <code>#E9E5EF</code>, teks 13/500 + chevron']]],
+ ['Chart',[['Sumbu Y','label 40k, 30k, 20k, 10k, 0k di x24, y pusat 280, 321, 362, 403, 443 (14/400 abu). Garis putus-putus 5/5 <code>#E6E3EC</code> dari x52 ke x351'],['Bar','lebar 12, radius penuh (6), Expense <code>#6F12F6</code> (x66, 117, 168, 219, 270, 321), Income <code>#0E0023</code> (x84, 135, ...), jarak antar bar 6, dasar y448'],['Tinggi bar (px)','Expense: 48, 74, 98, 33, 19, 74. Income: 92, 154, 119, 86, 106, 95'],['Label bulan','14/400 abu, y pusat 471'],['Legend','kotak 12 radius 4, "Income" <code>#0E0023</code>, "Expense" <code>#6F12F6</code>, center y503']]],
+ ['KPI card',[['Posisi','Income x24, Expense x196, y543, 156/155 x 154, radius 22'],['Warna','Income <code>#1C0045</code>, Expense <code>#6F12F6</code>. Lingkaran besar putih 16%, busur tipis putih 28% di kiri atas'],['Badge','lingkaran putih 27px (23,24) dengan panah kecil'],['Panah besar','stroke 11 round, warna sama dengan latar kartu, di kanan bawah'],['Teks','label 13 putih 65% (y631), nominal 18/600 putih (y655)']]],
+ ['Interaksi & Animasi',[['Bar','tumbuh dari bawah, 800ms, stagger 80ms'],['Dropdown','Week / Month / Year mengganti data bar dan KPI'],['Tap bar','tooltip income + expense'],['Nav','ikon Statistic jadi solid ungu, ring FAB berubah jadi putih']]],
+ ['Catatan',[['Label bulan','di design urutannya Jan, Feb, Mar, Apr, Jun, Jul (Mei tidak ada). Kemungkinan typo design'],['Data','<code>{range, series:[{label,income,expense}], totals}</code>']]]]},
+'w-contact':{t:'A3 · Contact',m:'Daftar penerima. Foto avatar di mockup ini di-crop dari render design (resolusi 1x).',s:[
+ ['Layout',[['Back button','44x44 radius 15 border <code>#E9E5EF</code>, x24 y60'],['Judul','"Contact" 18/600 center, y70-94'],['Search','x24 y128, 327 x 52, radius 20, bg <code>#F8F8FA</code>, ikon 20 + placeholder 14 <code>#A9A7AB</code>'],['Label','"Recent Contact" 14 abu, y203 dan y540'],['Row','tinggi 68, avatar 44 bulat x24, nama 16/600 (x80), "Bank - 0002 1887 2532" 12 abu (jarak 5px)'],['Divider','1px <code>#E9E5EF</code> di x24 ke x351 (y516)']]],
+ ['Interaksi',[['Search','filter live, label grup hilang bila kosong, focus ring ungu 4px'],['Tap row','ke Send Money dengan kontak terpilih'],['Press','bg <code>#F7F5FA</code>']]],
+ ['Data',[['Contact','<code>{id, name, bankName, accountNo, avatarUrl, group}</code>']]]]},
+'w-send':{t:'A4 · Send Money',m:'Header ungu, sheet putih radius 32 mulai y128.',s:[
+ ['Layout',[['Header','gradient yang sama dengan Home, tombol back glass 44x44, judul "Send Money" putih 18/600'],['Selector','x24 y152, 327 x 76, radius 20, border <code>#E9E5EF</code>; avatar 44 di (15,15); nama 15/600; bank 12 abu; chevron kanan'],['Nominal','48/500 center, ink, y268 (tinggi 64)'],['Keypad','pusat tombol x65, 188, 311; y391, 476, 562, 648 (pitch 86). Angka 24/400 abu <code>#8C8A8E</code>. Tombol hapus: lingkaran outline 28px dengan chevron'],['Continue','x24 y708, 327 x 58, radius 18, gradient vertikal <code>#9954FC</code>→<code>#751CF8</code>, glow tengah atas, shadow ungu lembut']]],
+ ['Aturan input',[['Desimal','maks 2 digit, hanya 1 titik'],['Digit','maks 7 digit bulat, ribuan otomatis'],['Hapus','hapus 1 karakter, kosong jadi "0"'],['Validasi','nominal 0 atau lebih dari saldo: shake merah + toast']]],
+ ['Animasi',[['Tombol','highlight ungu 14% bulat saat ditekan'],['Nominal','pop 1.05 setiap input'],['Continue','spinner 950ms lalu Receipt'],['Selector','buka bottom sheet pilih kontak (inferensi)']]]]},
+'w-receipt':{t:'A5 · Receipt',m:'Header 305px, kartu putih 327 x 507 radius 22 mengambang.',s:[
+ ['Layout',[['Header','gradient sama, back + "Receipt" + share (glass 44px)'],['Kartu','x24 y128, putih, radius 22; bawahnya bg halaman <code>#F5F5F5</code>'],['Status','ring 75px (<code>#D9F3E8</code>→<code>#EEFAF5</code>) di y160, lingkaran 54px gradient <code>#41DCAA</code>→<code>#29BB87</code>, centang putih'],['Judul','"Transfer Successful!" 16/700 center y268; sub 12 abu 2 baris y294-309'],['Divider','1px <code>#E9E5EF</code> di y339'],['Rows','Transfer Amount (14 abu) + nominal 14/700 kanan, kartu penerima x44 y405 (287 x 66, radius 18), Date & time, No. Ref'],['See Detail','footer <code>#FAFAFA</code> tinggi 58 di y577, 15/600, chevron kanan'],['Done','tombol primary y708']]],
+ ['Animasi',[['Kartu','naik 40px + fade 700ms'],['Check','lingkaran pop spring 500ms, centang tergambar 450ms, ring ripple 1.2s'],['See Detail','accordion 400ms (isi: fee, method, status, inferensi)'],['Done','kembali ke Home, saldo berkurang dengan count-up']]],
+ ['Catatan',[['Typo','design menulis "transfered", mockup memakai "transferred"'],['Data','<code>{id, amount, fee, status, recipient, createdAt, refNo}</code>']]]]},
+'c-home':{t:'B1 · Cards Home',m:'Frame ini punya layer asli di Figma, jadi angka di bawah adalah nilai persis dari design. Frame putih radius 60, tanpa status bar.',s:[
+ ['Frame',[['Ukuran','375 x 812, radius 60, shadow <code>1px 26px 117px 18px #00000012</code>'],['Background','putih dengan blob gradient pastel lembut (lavender, peach)'],['Font','Montserrat. Teks utama <code>#313131</code>, hitam <code>#191919</code> (Primary/Eerie Black)']]],
+ ['Header',[['Emoji','✌️ 36px di x29 y66'],['Sapaan','"Hey George!" 18/600 <code>#313131</code>, x69 y73'],['Search & bell','tombol 40x40 radius 6 di x257 dan x305, y64, ikon 24 stroke <code>#191919</code>']]],
+ ['Kartu kredit',[['Posisi','y147, tinggi 185, x29, kartu 2 mulai x347 (lebar ±296, gap ±22)'],['Style','radius 12, border 2px hitam, padding 16/20. Kartu 1 <code>#313131</code>, kartu 2 <code>#345AFA</code>'],['Baris atas','logo VISA (32x10) kiri, "**** 3854" 16/700 putih (tracking 36% untuk ****) kanan'],['Due date','"Due Date" 12/500 + "10th Oct" 12/600; nominal 32/600 putih'],['Tombol PAY','x220 y130, 60 x ±31, putih, radius 8, teks 10/600 <code>#313131</code>, shadow <code>0 4 16 #7DB1FF78</code>'],['EARLY','8/700 putih di x252 y110'],['Pagination','4 dot, tiap slot 24px, mulai x140 y352. Aktif <code>#345AFA</code>, lainnya <code>#313131</code>']]],
+ ['Bill Payments',[['Judul','16/700 di x30 y410'],['Tile','48x48 radius 8, bg <code>#345AFA</code> 4% + blur 16.5, gap horizontal 32, y442'],['Label','10/600 hitam center, 4px di bawah tile'],['Item','Electricity Bill, Internet Recharge, Cable Bill, Mobile Recharge, OTT Bill (terpotong di kanan)']]],
+ ['Active Loans',[['Judul','16/700 x30 y562, "See all" 12/700 rata kanan (lebar 315)'],['Kartu','y594, radius 12, bg <code>#345AFA</code> 4% + border putih + blur, padding 12, gap 16'],['Isi','thumb 44x44 putih radius 8; harga "$399/M" 13/600; NEXT 12/500 + tanggal 12/700; nama 12/600; "48/60" 12/800 (48 biru <code>#345AFA</code>)'],['Progress','tinggi 4 radius 1, track <code>#313131</code>, isi <code>#345AFA</code> (kartu 1: 114 dari 144, kartu 2: 72 dari 96)']]],
+ ['Floating nav',[['Posisi','x25 y712, lebar ±325, radius 16, padding 16, gap 44'],['Style','bg <code>#345AFA</code> 4%, blur 16.5, border putih, shadow <code>3px 18px 41px putih</code>'],['Item','ikon 24 + label 12. Home aktif: ikon solid biru + glow + label 12/700; lainnya label 12/500']]],
+ ['Interaksi',[['Swipe kartu','snap, dot mengikuti'],['Tap kartu','ke Card Detail'],['PAY','bottom sheet konfirmasi, kartu jadi PAID'],['Progress','terisi 1100ms'],['Nav','slide naik 450ms']]]]},
+'c-detail':{t:'B2 · Card Detail',m:'Nilai persis dari layer Figma. Chart memakai path SVG asli dari design untuk rentang 1W.',s:[
+ ['Layout',[['Back','chevron 32px hitam di x24 y56'],['Range tabs','x30 y112, 315 x 53, radius 12, bg <code>#345AFA</code> 4% + blur + border putih. 1W: pill <code>#313131</code> 50x29 radius 8, teks 12/700 putih. Lainnya 12/500, lebar 34'],['Chart area','garis grid <code>#E4E4EA</code>: horizontal 0-5K tiap 34px (y366 ke y196), vertikal di x30, 84, 141, 195, 249, 306'],['Label X','MON, TUE, WED, THR, FRI, SAT 10/500 di y378 (pusat x41, 84, 141, 195, 249, 306)'],['Label Y','4K, 3K, 2K, 1K 10/500 di x327'],['Garis','stroke <code>#345AFA</code> 3px round, mulai (29.5, 366) berakhir (305, 196)'],['Tag','"5K" 12/600 putih di flag <code>#313131</code> (x307-345, y187-205)']]],
+ ['Total Spendings',[['Box','x30 y409, 315 wide, radius 12, <code>#313131</code>, padding 20'],['Kiri','"Total Spendings" 10/600, "$5,001.86" 24/600 putih'],['Kanan','"Due Date 10th Oct" 10, tombol "PAY EARLY" <code>#345AFA</code> radius 8, padding 8/28, 10/600']]],
+ ['Recent Transactions',[['Judul','16/700 x30 y528'],['Card','x30 y564, 314 wide, radius 16, padding 20, gap antar row 40, bg biru 4% + blur + border putih'],['Row','logo 48-50 radius 8, nama 12/600, tanggal 12/500 (tulisan "21 Sept  - 13:01" dengan 2 spasi), nominal 14/500 kanan'],['Data','Netflix $19.00, Shopping $65.99, Starbucks $19.99 (terpotong di bawah frame)']]],
+ ['Animasi',[['Range','pill bergeser 300ms, garis digambar ulang 1.1s, tag bergeser'],['Transaksi','masuk dari kanan, stagger 90ms'],['PAY EARLY','buka sheet bayar']]],
+ ['Catatan',[['Logo','Netflix, Macy\'s, Starbucks di mockup memakai ikon sederhana buatan sendiri. Pakai aset asli dari Figma di aplikasi nyata']]]]}
+};
+let tab='screen';
+function renderSpec(){
+  const tabs=[['screen','Screen ini'],['tokens','Design Tokens'],['comp','Komponen'],['flow','Flow & Data']];
+  let h=`<div class="tabs">${tabs.map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div><div class="sp-body">`;
+  if(tab==='screen'){const d=SPEC[cur];h+=`<h2>${d.t}</h2><p class="meta">${d.m}</p>`+d.s.map(s=>`<h4>${s[0]}</h4>${kv(s[1])}`).join('')}
+  if(tab==='tokens')h+=tokensHtml();
+  if(tab==='comp')h+=compHtml();
+  if(tab==='flow')h+=flowHtml();
+  $('#spec').innerHTML=h+'</div>';
+}
+function sw(l,c){return `<button class="swc" data-c="${c}"><i style="background:${c}"></i><div><b>${l}</b><span>${c}</span></div></button>`}
+function tokensHtml(){return `<h2>Design Tokens</h2><p class="meta">Warna App A diukur dari pixel render design. App B diambil dari layer Figma. Klik swatch untuk copy hex.</p>
+<div class="note ok">App B (Cards) punya layer asli di Figma jadi angkanya persis. App A (E-Wallet) di Figma berupa gambar datar, jadi angkanya hasil pengukuran pixel (selisih 1-2px mungkin ada).</div>
+<h4>App A: warna</h4><div class="sw">${[['Ink (teks)','#0E0023'],['Gray (label)','#8C8A8E'],['Accent','#6F12F6'],['Dark purple','#1C0045'],['Header gradient start','#1C0044'],['Header gradient end','#4C00BB'],['Tile bg','#F7F5FA'],['Divider / border','#E9E5EF'],['Input bg','#F8F8FA'],['Page bg (receipt)','#F5F5F5'],['Success','#35CE97'],['Success gradient','#41DCAA'],['Button top','#9954FC'],['Button bottom','#751CF8'],['QA icon blob','#EDE2FD']].map(a=>sw(...a)).join('')}</div>
+<h4>App A: warna kategori</h4><div class="sw">${[['Internet','#F33B3B'],['Electricity','#FFB23E'],['Voucher','#52C41A'],['Assurance','#20C3E5'],['Mobile Credit','#6F12F6'],['Bill','#2A52F5'],['Merchant','#E22CE6'],['More','#6F12F6']].map(a=>sw(...a)).join('')}</div>
+<h4>App B: warna (Figma)</h4><div class="sw">${[['Primary / Eerie Black','#191919'],['Text / Card dark','#313131'],['Blue','#345AFA'],['Blue 4% (tile, nav)','#345AFA0A'],['Thinnest Gray','#F9FAFB'],['Thin Gray','#F0F1F5'],['Text alt','#1C1B26'],['Glow shadow','#7DB1FF78'],['Page bg (Figma)','#E9EBFF']].map(a=>sw(...a)).join('')}</div>
+<h4>Gradient</h4>${kv([['Header A','linear-gradient(52deg, #1C0044 0%, #4C00BB 100%)'],['Button A','linear-gradient(180deg, #9954FC, #751CF8) + glow tengah atas'],['Success','linear-gradient(145deg, #41DCAA, #29BB87)']])}
+<h4>Tipografi A (Inter)</h4><table class="tbl"><tr><th>Style</th><th>Size/Weight</th><th>Pakai di</th></tr>${[['Display','40/500','Saldo Home'],['Amount','48/500','Send Money'],['Heading','32/500','Total Balance'],['Title','20/600-700','Statistic, Overview'],['Section','18/600','Payment List, header Contact'],['Body strong','16/600','Nama kontak, tombol'],['Body','14/400-500','Label, row'],['Label','13/500','Quick action, kategori'],['Caption','12/400','Nomor bank']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
+<h4>Tipografi B (Montserrat, dari Figma)</h4><table class="tbl"><tr><th>Style</th><th>Size/Weight</th><th>Pakai di</th></tr>${[['Card amount','32/600','Kartu kredit'],['Spending total','24/600','Card Detail'],['Greeting','18/600','Hey George!'],['Section','16/700','Bill Payments, Loans'],['Row','12/600-500','Nama, tanggal'],['Amount row','14/500','Transaksi'],['Label tile','10/600','Bill tile'],['Button','10/600','PAY, PAY EARLY']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
+<h4>Radius, spacing, shadow</h4>${kv([['Radius A','tombol 18, input 20, tile 18, kartu 22, sheet 32, icon button 15'],['Radius B','frame 60, kartu 12, tile 8, nav 16, box 12'],['Spacing','margin layar 24 (A), 30 (B). Dasar 4/8'],['Shadow A','QA card 0 10 30 #1C0045 16%, tombol 0 16 28 ungu 28%'],['Shadow B','PAY: 0 4 16 #7DB1FF78, frame: 1 26 117 18 #00000012'],['Touch target','min 40-44']])}`}
+function compHtml(){const c=[['StatusBar','09:41 + signal, wifi, baterai (hanya App A)'],['IconButton','44x44 radius 15, varian putih dan glass'],['Avatar','bulat 44px'],['PrimaryButton','327x58 radius 18 gradient ungu, state default, pressed, loading'],['SearchInput','52 tinggi radius 20, focus ring ungu'],['ContactRow','avatar + nama + rekening'],['RecipientSelector','kartu border dengan chevron'],['Keypad','3x4, press ripple'],['QuickActionCard','4 aksi, outline ungu + blob'],['CategoryTile','54x54 radius 18 ikon solid berwarna'],['PromoCard','304 lebar, gradient/solid, dekorasi bentuk'],['BottomNav A','notch + FAB 58 + ring'],['BarChart','grouped bars 12px, tooltip, dropdown'],['KpiCard','solid + lingkaran transparan + panah besar'],['ReceiptCard','status animasi + rows + accordion'],['CreditCard','border 2px hitam, due date, nominal, PAY'],['PaginationDots','4 slot 24px'],['BillTile','48x48 radius 8 blur'],['LoanCard','thumb, harga, next, progres'],['FloatingNav B','kaca, 4 item, Home aktif glow'],['SegmentedControl','pill bergeser'],['LineChart','path smooth, grid 34px, tag flag'],['TransactionRow','logo, merchant, tanggal, nominal'],['BottomSheet (inferensi)','grabber + konten'],['Toast (inferensi)','pill gelap 1.9 detik']];
+return `<h2>Inventaris Komponen</h2><p class="meta">Daftar komponen reusable. Bertanda inferensi artinya tidak ada di design.</p><table class="tbl"><tr><th>Komponen</th><th>Spesifikasi</th></tr>${c.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table>`}
+function flowHtml(){return `<h2>Flow, Data &amp; Animasi</h2><p class="meta">Peta navigasi dan saran struktur data.</p>
+<h4>Navigasi App A</h4><div class="flow"><span>Home</span><em>→ Send →</em><span>Contact</span><em>→ pilih →</em><span>Send Money</span><em>→ Continue →</em><span>Receipt</span><em>→ Done →</em><span>Home</span></div><div class="flow"><span>Home</span><em>↔ tab ↔</em><span>Statistic</span></div>
+<h4>Navigasi App B</h4><div class="flow"><span>Cards Home</span><em>→ tap kartu →</em><span>Card Detail</span></div><div class="flow"><span>Cards Home / Detail</span><em>→ PAY →</em><span>Pay sheet</span><em>→</em><span>Sukses</span></div>
+<div class="note">Tidak ada screen di design untuk: Top Up, Request, History, Scan, Activity, Profile, kategori pembayaran, Search, Wallet. Di mockup tombolnya menampilkan toast.</div>
+<h4>Katalog animasi</h4><table class="tbl"><tr><th>Nama</th><th>Durasi</th><th>Easing</th></tr>${[['Screen transition','350-400ms','cubic-bezier(.2,.8,.2,1)'],['Count-up saldo','900-1000ms','ease-out cubic'],['Bar grow','800ms +80ms/item','cubic-bezier(.2,.8,.2,1)'],['Line draw','1100ms','cubic-bezier(.4,0,.2,1)'],['Pill segmented','300ms','cubic-bezier(.2,.8,.2,1)'],['Receipt card in','700ms','cubic-bezier(.2,.8,.2,1)'],['Check pop','500ms','spring (.3,1.6,.5,1)'],['Bottom sheet','400ms','cubic-bezier(.2,.8,.2,1)'],['Press','150ms','ease'],['FAB pulse','2400ms loop','ease-out']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
+<h4>Model data (saran)</h4><pre>User { id, name, avatarUrl }
+Wallet { id, balance, currency }
+Contact { id, name, bankName, accountNo, avatarUrl }
+Transfer { id, amount, fee, status, recipientId,
+           refNo, createdAt }
+Card { id, brand, last4, dueDate, amountDue }
+Loan { id, title, monthly, nextDate, paid, total }
+Transaction { id, cardId, merchant, amount, at }
+StatSeries { range, items:[{label,income,expense}] }</pre>
+<h4>Endpoint (saran)</h4><pre>GET  /wallet
+GET  /contacts?q=
+POST /transfers        {recipientId, amount}
+GET  /transfers/:id    (receipt)
+GET  /stats?range=week|month|year
+GET  /cards            GET /cards/:id/spending?range=1W
+POST /cards/:id/pay    GET /loans</pre>
+<h4>Validasi &amp; edge case</h4>${kv([['Saldo kurang','blok Continue, shake + pesan'],['Nominal 0','blok Continue'],['Jaringan gagal','state error di receipt (belum ada di design)'],['Loading','spinner di tombol, skeleton list (belum ada di design)'],['Empty search','state "tidak ditemukan" (belum ada di design)']])}`}
+$('#spec').addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;renderSpec();return}const c=e.target.closest('[data-c]');if(c){try{navigator.clipboard.writeText(c.dataset.c)}catch(_){}const x=$('#copied');x.textContent='Disalin '+c.dataset.c;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1300)}});
+
+/* ---------- misc ---------- */
+$('#hotToggle').addEventListener('change',e=>document.body.classList.toggle('hot',e.target.checked));
+$('#resetBtn').addEventListener('click',()=>{S.bal=450.54;S.shown=450.54;S.due=5001.86;S.amt='120.24';S.c=contacts[0];S.ref=null;stack=[];drawCards();$('#spendAmt').textContent='$5,001.86';cur=null;go('w-home')});
+function fit(){const col=$('.pcol'),aH=innerHeight-(window.innerWidth>960?170:20),aW=col.clientWidth,s=Math.max(.55,Math.min(1,aH/812,aW/375));$('#stage').style.transform=`scale(${s})`;$('#wrap').style.width=375*s+'px';$('#wrap').style.height=812*s+'px'}
+addEventListener('resize',fit);
+drawCards();fit();go('w-home');setTimeout(movePill,60);
+</script>
+</body>
+</html>

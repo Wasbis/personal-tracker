@@ -13,8 +13,12 @@ def load_engine(name: str) -> OcrEngine:
         from .paddle import PaddleEngine
 
         return PaddleEngine()
+    if name == "rapidocr":
+        from .rapidocr import RapidOcrEngine
+
+        return RapidOcrEngine()
     if name == "tesseract":
         from .tesseract import TesseractEngine
 
         return TesseractEngine()
-    raise EngineNotInstalled(f"Unknown OCR_ENGINE {name!r}. Use 'paddle' or 'tesseract'.")
+    raise EngineNotInstalled(f"Unknown OCR_ENGINE {name!r}. Use 'rapidocr', 'tesseract' or 'paddle'.")
