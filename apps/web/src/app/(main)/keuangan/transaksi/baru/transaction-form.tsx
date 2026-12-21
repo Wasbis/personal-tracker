@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { ChoiceGroup, Field, FormError, SubmitButton, buttonSecondaryClass, inputClass } from "@/components/ui/form";
 import { MoneyInput } from "@/components/ui/money-input";
 import { Segmented } from "@/components/ui/segmented";
+import { FlagHint, ScanPanel, flagRing, type ScanContext } from "../../../scan/[id]/scan-panel";
 import { formatRupiah, parseRupiah } from "@/lib/money";
 import { createTransactionAction, updateTransactionAction, type FormState } from "../../actions";
 
@@ -81,24 +82,31 @@ export function TransactionForm({
   incomeCategories,
   today,
   edit,
+  scan,
+  scanPrefill,
 }: {
   accounts: AccountOption[];
   expenseCategories: CategoryOption[];
   incomeCategories: CategoryOption[];
   today: string;
   edit?: TransactionFormInitial;
+  /** Set on the scan confirmation screen: the form starts from what was read and nothing is saved until the user presses Simpan. */
+  scan?: ScanContext;
+  scanPrefill?: Omit<TransactionFormInitial, "transactionId">;
 }) {
   const [state, formAction, pending] = useActionState(edit ? updateTransactionAction : createTransactionAction, initialState);
+  const init: Omit<TransactionFormInitial, "transactionId"> | undefined = edit ?? scanPrefill;
+  const [force, setForce] = useState(false);
   // One id per form, so a double tap or retry cannot create the transaction twice (D-024).
   const [id] = useState(() => crypto.randomUUID());
-  const [type, setType] = useState<string>(edit?.type ?? "expense");
-  const [fundedBy, setFundedBy] = useState(edit?.fundedBy ?? "abid");
-  const [borneBy, setBorneBy] = useState(edit?.borneBy ?? "shared");
+  const [type, setType] = useState<string>(init?.type ?? "expense");
+  const [fundedBy, setFundedBy] = useState(init?.fundedBy ?? "abid");
+  const [borneBy, setBorneBy] = useState(init?.borneBy ?? "shared");
   const [lines, setLines] = useState<Line[]>(() =>
-    edit && edit.lines.length > 0 ? edit.lines.map((l) => ({ ...l, key: crypto.randomUUID() })) : [newLine()],
+    init && init.lines.length > 0 ? init.lines.map((l) => ({ ...l, key: crypto.randomUUID() })) : [newLine()],
   );
-  const [tax, setTax] = useState(edit?.tax ?? "");
-  const [discount, setDiscount] = useState(edit?.discount ?? "");
+  const [tax, setTax] = useState(init?.tax ?? "");
+  const [discount, setDiscount] = useState(init?.discount ?? "");
 
   const isExpense = type === "expense";
   const isSplit = isExpense && borneBy === "split";
@@ -118,6 +126,18 @@ export function TransactionForm({
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="id" value={id} />
+      {scan ? (
+        <>
+          <input type="hidden" name="scanJobId" value={scan.jobId} />
+          <input type="hidden" name="forceSave" value={force ? "1" : "0"} />
+          <ScanPanel scan={scan} force={force} onForce={setForce} />
+          {scan.itemCount > 0 && borneBy !== "split" ? (
+            <p className="rounded-md border border-border bg-surface px-4 py-3 text-sm text-ink-muted">
+              Struk ini punya {scan.itemCount} item. Pilih &quot;Per item&quot; di bawah bila tiap item ditanggung orang berbeda.
+            </p>
+          ) : null}
+        </>
+      ) : null}
       {edit ? (
         <>
           <input type="hidden" name="transactionId" value={edit.transactionId} />
@@ -202,13 +222,13 @@ export function TransactionForm({
           </p>
         </section>
       ) : (
-        <Field label="Nominal" hint="Pemisah ribuan otomatis. Contoh: 87.000">
-          <MoneyInput name="amount" required autoFocus={!edit} defaultValue={edit?.amount} />
+        <Field label="Nominal" hint={scan ? <FlagHint flag={scan.flags.total_amount} /> : "Pemisah ribuan otomatis. Contoh: 87.000"}>
+          <MoneyInput name="amount" required autoFocus={!edit && !scan} defaultValue={init?.amount} className={`${inputClass} ${flagRing(scan?.flags.total_amount)}`} />
         </Field>
       )}
 
-      <Field label={isExpense ? "Dibayar dari akun" : "Masuk ke akun"}>
-        <select name="accountId" defaultValue={edit?.accountId ?? accounts[0]?.id} className={inputClass}>
+      <Field label={isExpense ? "Dibayar dari akun" : "Masuk ke akun"} hint={scan?.accountSuggested ? "Dipilih dari metode bayar di gambar. Ganti bila salah." : undefined}>
+        <select name="accountId" defaultValue={init?.accountId ?? accounts[0]?.id} className={inputClass}>
           {accountOptions}
         </select>
       </Field>
@@ -221,16 +241,16 @@ export function TransactionForm({
       ) : null}
 
       <Field label="Kategori">
-        <CategorySelect key={type} categories={isExpense ? expenseCategories : incomeCategories} defaultValue={edit?.categoryId ?? ""} />
+        <CategorySelect key={type} categories={isExpense ? expenseCategories : incomeCategories} defaultValue={init?.categoryId ?? ""} />
       </Field>
-      <Field label={isExpense ? "Merchant (opsional)" : "Sumber (opsional)"}>
-        <input name="merchantName" defaultValue={edit?.merchantName} maxLength={80} placeholder={isExpense ? "Contoh: Kopi Tujuh" : "Contoh: PT Maju"} className={inputClass} />
+      <Field label={isExpense ? "Merchant (opsional)" : "Sumber (opsional)"} hint={scan ? <FlagHint flag={scan.flags.merchant_name} /> : undefined}>
+        <input name="merchantName" defaultValue={init?.merchantName} maxLength={80} placeholder={isExpense ? "Contoh: Kopi Tujuh" : "Contoh: PT Maju"} className={`${inputClass} ${flagRing(scan?.flags.merchant_name)}`} />
       </Field>
-      <Field label="Tanggal">
-        <input name="date" type="date" required defaultValue={edit?.date ?? today} max={today} className={inputClass} />
+      <Field label="Tanggal" hint={scan ? <FlagHint flag={scan.flags.occurred_at} /> : undefined}>
+        <input name="date" type="date" required defaultValue={init?.date || today} max={today} className={`${inputClass} ${flagRing(scan?.flags.occurred_at)}`} />
       </Field>
       <Field label="Catatan (opsional)">
-        <input name="note" defaultValue={edit?.note} maxLength={200} className={inputClass} />
+        <input name="note" defaultValue={init?.note} maxLength={200} className={inputClass} />
       </Field>
 
       <FormError message={state.error} />

@@ -10,7 +10,7 @@ export const buttonPrimaryClass =
 export const buttonSecondaryClass =
   "flex min-h-14 items-center justify-center rounded-md border border-border bg-surface px-6 text-center font-semibold text-ink transition-transform duration-150 active:scale-[0.97] disabled:opacity-60";
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <label className="flex flex-col gap-1.5 text-sm text-ink-muted">
       {label}

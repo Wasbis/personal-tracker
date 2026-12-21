@@ -24,6 +24,8 @@ import { deleteTemplate, getTemplate, saveTemplate } from "@/lib/ledger/quick";
 import { submitInstitutionRequest } from "@/lib/institutions";
 import { createTransfer } from "@/lib/ledger/transfer";
 import { parseRupiah } from "@/lib/money";
+import { blocksSaving } from "@/lib/scan/duplicates";
+import { duplicatesAtSave, markScanSaved, printedInstant } from "@/lib/scan/jobs";
 
 export type FormState = { error?: string };
 
@@ -234,13 +236,35 @@ export async function createTransactionAction(
 ): Promise<FormState> {
   await requireUser();
 
-  const occurredAt = occurredAtFromDate(text(fd, "date"), new Date());
+  // A transaction confirmed from a scan carries the scan job id. Everything else about it is the normal form.
+  const scanJobId = text(fd, "scanJobId");
+  if (scanJobId && !z.uuid().safeParse(scanJobId).success) return { error: ERROR_MESSAGES.INVALID_INPUT };
+
+  const date = text(fd, "date");
+  const printed = scanJobId ? await printedInstant(db(), scanJobId, date) : null;
+  const occurredAt = printed ?? occurredAtFromDate(date, new Date());
   if (!occurredAt) return { error: ERROR_MESSAGES.INVALID_DATE };
   const input = buildTransactionInput(fd, occurredAt);
   if ("error" in input) return input;
 
   try {
-    await createTransaction(db(), input);
+    if (scanJobId) {
+      input.source = "scan";
+      // The user may have corrected the numbers, so look for duplicates again with what is about to be saved.
+      const matches = await duplicatesAtSave(db(), scanJobId, {
+        totalAmount: input.totalAmount,
+        occurredAt,
+        hasTime: printed !== null,
+        merchantName: input.merchantName,
+      });
+      if (blocksSaving(matches, text(fd, "forceSave") === "1")) {
+        return { error: "Gambar atau nomor referensi ini sudah pernah disimpan. Pilih \"Tetap simpan\" bila memang ingin menyimpannya lagi." };
+      }
+    }
+    const created = await createTransaction(db(), input);
+    if (scanJobId && !(await markScanSaved(db(), scanJobId, created.id))) {
+      return { error: "Scan ini sudah dipakai atau dibuang. Buka scan baru." };
+    }
   } catch (e) {
     return toState(e);
   }

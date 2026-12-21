@@ -40,7 +40,7 @@ const common = {
   merchantName: z.string().trim().max(80).optional(),
   categoryId: z.uuid().optional(),
   note: z.string().trim().max(200).optional(),
-  source: z.enum(["manual", "quick"]).default("manual"),
+  source: z.enum(["manual", "quick", "scan"]).default("manual"),
 };
 
 const expenseSchema = z.object({

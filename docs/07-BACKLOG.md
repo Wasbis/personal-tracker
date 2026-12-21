@@ -157,13 +157,13 @@ Target minggu 2: satu kunjungan lengkap dengan review, jarak dari tiap titik, si
 - AC: tabel kasus uji parser Rupiah lolos ("Rp 87.500", "87,500", "87rb"); contoh "QRIS KOPI TUJUH - Sudirman" menjadi `kopi tujuh`; error dan warn sesuai tabel.
 - Rujukan: docs/06 bagian 2, 3.
 
-### W3-05 Layar konfirmasi dengan dua pertanyaan dan split item
+### W3-05 Layar konfirmasi dengan dua pertanyaan dan split item (SELESAI di sisi web dengan kode dan test; belum dicoba di browser, di HP, dan dengan sampel asli)
 - Modul: SCN/RMB. Estimasi: 4 jam. Dependensi: W3-04, W1-05.
 - Deskripsi: Layar sesuai wireframe docs/05 dan pola docs/04: QuickPick dana siapa dan buat siapa, highlight confidence rendah, split item, ringkasan piutang, koreksi, simpan lewat `POST /scans/:id/confirm`, mode gagal scan menuju form manual.
 - AC: upload, koreksi, simpan menghasilkan transaksi benar; skenario S5 lewat scan menghasilkan piutang sama dengan docs/02; field confidence < 0,75 ter-highlight; tidak ada simpan otomatis.
 - Rujukan: docs/04 pola konfirmasi, docs/05, docs/02 R4.
 
-### W3-06 Deteksi duplikat
+### W3-06 Deteksi duplikat (SELESAI: sha256, referensi, waktu dan merchant, phash)
 - Modul: SCN. Estimasi: 1 jam. Dependensi: W3-04.
 - Deskripsi: sha256 dan phash saat upload, kriteria definite/likely/possible, banner di konfirmasi.
 - AC: unggah gambar yang sama dua kali menghasilkan definite; nominal sama + merchant mirip + selisih < 1 hari menghasilkan likely; transfer penggantian beda hari tidak ditandai.
