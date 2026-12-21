@@ -6,6 +6,8 @@ Kolom Tipe: Ditambah, Diubah, Diperbaiki, Dihapus, Docs, Catatan. Kolom Rujukan:
 
 | Tanggal | Tipe | Perubahan | Rujukan |
 |---|---|---|---|
+| 2026-12-21 | Ditambah | Layar ubah transaksi `/keuangan/transaksi/[id]/ubah` dengan tombol "Ubah transaksi" di detail: form terisi nilai lama, jenis terkunci, jam asli dipertahankan bila tanggal tidak diubah, pesan jelas bila sudah ada pelunasan. Nama item "Pajak dan service" dan "Diskon" kini dicadangkan sistem. `MoneyInput` mendukung `defaultValue` | W1-05, D-032 |
+| 2026-12-21 | Docs | Deploy (W1-07) dan backup (W1-09) dipindah ke urutan paling akhir, dijalankan sendiri oleh Abid | D-033 |
 | 2026-12-21 | Ditambah | Layanan `updateTransaction` (R6): ubah nominal, akun, kategori, dana siapa, ditanggung siapa, dan item dengan menulis ulang ledger, item, dan piutang dalam satu DB transaction. Ditolak bila sudah ada pelunasan (`SETTLEMENT_LOCKED`), jenis tidak bisa diganti, akun terarsip boleh dipertahankan. Layar ubah belum dibuat. 110 test lolos | W1-05 |
 | 2026-12-21 | Diperbaiki | Daftar transaksi: baris pemasukan kini menampilkan akun penerima (sebelumnya kosong) | W1-05 |
 | 2026-12-16 | Docs | Changelog tunggal dalam bentuk tabel dan aturan memperbaruinya di AGENTS.md (Definition of Done 6a) | b8cfdff |

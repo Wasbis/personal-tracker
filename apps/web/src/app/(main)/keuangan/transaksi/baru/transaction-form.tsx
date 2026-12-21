@@ -4,14 +4,31 @@ import { useActionState, useState } from "react";
 import { ChoiceGroup, Field, FormError, inputClass, SubmitButton } from "@/components/ui/form";
 import { MoneyInput } from "@/components/ui/money-input";
 import { formatRupiah, parseRupiah } from "@/lib/money";
-import { createTransactionAction, type FormState } from "../../actions";
+import { createTransactionAction, updateTransactionAction, type FormState } from "../../actions";
 
 export type AccountOption = { id: string; label: string; balance: number };
 export type CategoryOption = { id: string; name: string; parentId: string | null };
 
 type Line = { key: string; name: string; amount: string; borneBy: string };
 
-const initial: FormState = {};
+const initialState: FormState = {};
+
+/** Values to prefill when editing an existing transaction (R6). The type cannot change. */
+export type TransactionFormInitial = {
+  transactionId: string;
+  type: "expense" | "income";
+  accountId: string | null;
+  categoryId: string | null;
+  merchantName: string;
+  note: string;
+  date: string;
+  fundedBy: string;
+  borneBy: string;
+  amount: string;
+  lines: Array<{ name: string; amount: string; borneBy: string }>;
+  tax: string;
+  discount: string;
+};
 const newLine = (): Line => ({ key: crypto.randomUUID(), name: "", amount: "", borneBy: "shared" });
 
 const TYPE_OPTIONS = [
@@ -31,10 +48,10 @@ const BEARER_OPTIONS = [
 ];
 const ITEM_BEARER_OPTIONS = BEARER_OPTIONS.filter((o) => o.value !== "split");
 
-function CategorySelect({ categories }: { categories: CategoryOption[] }) {
+function CategorySelect({ categories, defaultValue }: { categories: CategoryOption[]; defaultValue: string }) {
   const parents = categories.filter((c) => !c.parentId);
   return (
-    <select name="categoryId" defaultValue="" className={inputClass}>
+    <select name="categoryId" defaultValue={defaultValue} className={inputClass}>
       <option value="">Tanpa kategori</option>
       {parents.map((p) => {
         const children = categories.filter((c) => c.parentId === p.id);
@@ -62,21 +79,25 @@ export function TransactionForm({
   expenseCategories,
   incomeCategories,
   today,
+  edit,
 }: {
   accounts: AccountOption[];
   expenseCategories: CategoryOption[];
   incomeCategories: CategoryOption[];
   today: string;
+  edit?: TransactionFormInitial;
 }) {
-  const [state, formAction, pending] = useActionState(createTransactionAction, initial);
+  const [state, formAction, pending] = useActionState(edit ? updateTransactionAction : createTransactionAction, initialState);
   // One id per form, so a double tap or retry cannot create the transaction twice (D-024).
   const [id] = useState(() => crypto.randomUUID());
-  const [type, setType] = useState("expense");
-  const [fundedBy, setFundedBy] = useState("abid");
-  const [borneBy, setBorneBy] = useState("shared");
-  const [lines, setLines] = useState<Line[]>(() => [newLine()]);
-  const [tax, setTax] = useState("");
-  const [discount, setDiscount] = useState("");
+  const [type, setType] = useState<string>(edit?.type ?? "expense");
+  const [fundedBy, setFundedBy] = useState(edit?.fundedBy ?? "abid");
+  const [borneBy, setBorneBy] = useState(edit?.borneBy ?? "shared");
+  const [lines, setLines] = useState<Line[]>(() =>
+    edit && edit.lines.length > 0 ? edit.lines.map((l) => ({ ...l, key: crypto.randomUUID() })) : [newLine()],
+  );
+  const [tax, setTax] = useState(edit?.tax ?? "");
+  const [discount, setDiscount] = useState(edit?.discount ?? "");
 
   const isExpense = type === "expense";
   const isSplit = isExpense && borneBy === "split";
@@ -96,7 +117,17 @@ export function TransactionForm({
   return (
     <form action={formAction} className="flex flex-col gap-4">
       <input type="hidden" name="id" value={id} />
-      <ChoiceGroup name="type" label="Jenis" options={TYPE_OPTIONS} value={type} onChange={setType} />
+      {edit ? (
+        <>
+          <input type="hidden" name="transactionId" value={edit.transactionId} />
+          <input type="hidden" name="type" value={type} />
+          <p className="text-sm text-ink-muted">
+            Jenis: <span className="font-semibold text-ink">{isExpense ? "Pengeluaran" : "Pemasukan"}</span> (tidak bisa diubah)
+          </p>
+        </>
+      ) : (
+        <ChoiceGroup name="type" label="Jenis" options={TYPE_OPTIONS} value={type} onChange={setType} />
+      )}
 
       {isSplit ? (
         <section className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4" aria-label="Item struk">
@@ -171,12 +202,12 @@ export function TransactionForm({
         </section>
       ) : (
         <Field label="Nominal" hint="Pemisah ribuan otomatis. Contoh: 87.000">
-          <MoneyInput name="amount" required autoFocus />
+          <MoneyInput name="amount" required autoFocus={!edit} defaultValue={edit?.amount} />
         </Field>
       )}
 
       <Field label={isExpense ? "Dibayar dari akun" : "Masuk ke akun"}>
-        <select name="accountId" defaultValue={accounts[0]?.id} className={inputClass}>
+        <select name="accountId" defaultValue={edit?.accountId ?? accounts[0]?.id} className={inputClass}>
           {accountOptions}
         </select>
       </Field>
@@ -189,16 +220,16 @@ export function TransactionForm({
       ) : null}
 
       <Field label="Kategori">
-        <CategorySelect key={type} categories={isExpense ? expenseCategories : incomeCategories} />
+        <CategorySelect key={type} categories={isExpense ? expenseCategories : incomeCategories} defaultValue={edit?.categoryId ?? ""} />
       </Field>
       <Field label={isExpense ? "Merchant (opsional)" : "Sumber (opsional)"}>
-        <input name="merchantName" maxLength={80} placeholder={isExpense ? "Contoh: Kopi Tujuh" : "Contoh: PT Maju"} className={inputClass} />
+        <input name="merchantName" defaultValue={edit?.merchantName} maxLength={80} placeholder={isExpense ? "Contoh: Kopi Tujuh" : "Contoh: PT Maju"} className={inputClass} />
       </Field>
       <Field label="Tanggal">
-        <input name="date" type="date" required defaultValue={today} max={today} className={inputClass} />
+        <input name="date" type="date" required defaultValue={edit?.date ?? today} max={today} className={inputClass} />
       </Field>
       <Field label="Catatan (opsional)">
-        <input name="note" maxLength={200} className={inputClass} />
+        <input name="note" defaultValue={edit?.note} maxLength={200} className={inputClass} />
       </Field>
 
       <FormError message={state.error} />

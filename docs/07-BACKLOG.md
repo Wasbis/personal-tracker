@@ -65,7 +65,7 @@ Urutan pemotongan bila mepet: semua item "Boleh ditunda", lalu W4-04, lalu catat
 - AC: transfer tidak mengubah total saldo dan tidak muncul di pengeluaran; saldo = opening + SUM(ledger); unit test untuk perhitungan saldo.
 - Rujukan: docs/02 bagian 5 dan R1, R2; docs/08 Parties/akun.
 
-### W1-05 CRUD transaksi, kategori, kalkulasi piutang (SEBAGIAN: buat, daftar, detail, hapus selesai; edit transaksi (R6) belum, lihat D-030)
+### W1-05 CRUD transaksi, kategori, kalkulasi piutang (SELESAI: buat, daftar, detail, ubah (R6, D-032), hapus)
 - Modul: TRX/RMB. Estimasi: 3 jam. Dependensi: W1-04.
 - Deskripsi: Form transaksi (nominal, akun, kategori, tanggal, dana siapa, buat siapa, item opsional), daftar dan detail, kategori dua level. Fungsi murni `calculateReimbursements` (R4) dengan unit test untuk lima skenario di docs/02 bagian 7.
 - AC: kelima skenario menghasilkan angka persis seperti dokumen; SUM(item) harus sama total; pembulatan pajak tepat; transaksi tersimpan membuat ledger dan reimbursement dalam satu DB transaction.
@@ -77,7 +77,7 @@ Urutan pemotongan bila mepet: semua item "Boleh ditunda", lalu W4-04, lalu catat
 - AC: minimal 20 sampel anonim di `data/ocr-samples/anon/`, folder raw masuk gitignore, tidak ada data sensitif (daftar centang).
 - Rujukan: docs/06 bagian 7 dan 8.
 
-### W1-07 Deploy awal ke server, tunnel, PWA di HP (baru, D-024)
+### W1-07 Deploy awal ke server, tunnel, PWA di HP (baru, D-024; dijalankan paling akhir sebelum rilis v0, D-033)
 - Modul: SYS. Estimasi: 2 jam. Dependensi: W1-03.
 - Deskripsi: Jalankan `docker compose` di server Fedora (i5-7500), pasang Cloudflare Tunnel (Q-008), buat user produksi, pasang PWA di HP, dan verifikasi build container web (menutup sisa W1-01). Pisahkan database pengembangan (PC Windows) dari database produksi (server): data nyata hanya dimasukkan ke produksi.
 - AC: halaman login terbuka dari HP lewat HTTPS; app terpasang di Android; `docker compose up` di server menjalankan app dan DB; `GET /api/health` hijau; pemakaian memori sesuai batas di docs/03 bagian 13.
@@ -89,7 +89,7 @@ Urutan pemotongan bila mepet: semua item "Boleh ditunda", lalu W4-04, lalu catat
 - AC: transaksi umum tersimpan dalam maksimal 3 tap setelah nominal; template menyiapkan form terisi dan tersimpan dengan satu tap; memakai fungsi yang sama dengan W1-05 sehingga ledger dan piutang tetap benar.
 - Rujukan: docs/01 US-TRX-3 dan prinsip 1, docs/05.
 
-### W1-09 Backup dini (baru, D-024)
+### W1-09 Backup dini (baru, D-024; dijalankan paling akhir bersama W1-07, D-033)
 - Modul: SYS. Estimasi: 0,5 jam. Dependensi: W1-07.
 - Deskripsi: `pg_dump` harian lewat cron atau systemd timer ke disk kedua di server, retensi 7 hari. Enkripsi, rsync `uploads/`, dan uji restore penuh tetap di W4-05.
 - AC: file dump harian muncul dan berhasil di-restore ke database kosong secara manual satu kali.

@@ -16,6 +16,7 @@ export const ERROR_MESSAGES = {
   TRANSACTION_NOT_FOUND: "Transaksi tidak ditemukan.",
   NOT_SUPPORTED: "Jenis transaksi ini tidak bisa diubah di sini.",
   SETTLEMENT_LOCKED: "Transaksi ini sudah punya pelunasan. Batalkan pelunasannya dulu.",
+  RESERVED_ITEM_NAME: "Nama item \"Pajak dan service\" dan \"Diskon\" dipakai sistem. Isi lewat kolom pajak atau diskon.",
   TEMPLATE_LIMIT: "Template sudah penuh (maksimal 12). Hapus satu dulu.",
   TEMPLATE_NOT_FOUND: "Template tidak ditemukan.",
   BALANCE_NOT_ZERO: "Saldo harus Rp 0 sebelum diarsipkan. Pindahkan dulu lewat transfer.",

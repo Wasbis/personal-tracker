@@ -2,13 +2,24 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { getDb } from "@/lib/db";
 import type { Db } from "@/lib/db/types";
-import { createAccount, setAccountArchived, type CreateAccountInput } from "@/lib/ledger/accounts";
-import { occurredAtFromDate } from "@/lib/ledger/dates";
+import {
+  createAccount,
+  setAccountArchived,
+  type CreateAccountInput,
+} from "@/lib/ledger/accounts";
+import { jakartaDate, occurredAtFromDate } from "@/lib/ledger/dates";
 import { ERROR_MESSAGES, LedgerError } from "@/lib/ledger/errors";
-import { createTransaction, deleteTransaction, type TransactionInput } from "@/lib/ledger/transactions";
+import {
+  createTransaction,
+  deleteTransaction,
+  getTransaction,
+  updateTransaction,
+  type TransactionInput,
+} from "@/lib/ledger/transactions";
 import { deleteTemplate, getTemplate, saveTemplate } from "@/lib/ledger/quick";
 import { createTransfer } from "@/lib/ledger/transfer";
 import { parseRupiah } from "@/lib/money";
@@ -29,7 +40,10 @@ function toState(e: unknown): FormState {
   return { error: "Terjadi kesalahan. Coba lagi." };
 }
 
-export async function createAccountAction(_prev: FormState, fd: FormData): Promise<FormState> {
+export async function createAccountAction(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
   await requireUser();
 
   const type = text(fd, "type");
@@ -42,7 +56,10 @@ export async function createAccountAction(_prev: FormState, fd: FormData): Promi
       id: text(fd, "id") || undefined,
       name: text(fd, "name"),
       type: type as CreateAccountInput["type"],
-      ownerPartyCode: text(fd, "ownerPartyCode") as CreateAccountInput["ownerPartyCode"],
+      ownerPartyCode: text(
+        fd,
+        "ownerPartyCode",
+      ) as CreateAccountInput["ownerPartyCode"],
       // The form asks for the debt amount on credit cards, stored as a negative balance.
       openingBalance: type === "credit" && amount !== 0 ? -amount : amount,
     });
@@ -53,7 +70,10 @@ export async function createAccountAction(_prev: FormState, fd: FormData): Promi
   redirect("/keuangan");
 }
 
-export async function createTransferAction(_prev: FormState, fd: FormData): Promise<FormState> {
+export async function createTransferAction(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
   await requireUser();
 
   const amount = parseRupiah(text(fd, "amount"));
@@ -77,7 +97,10 @@ export async function createTransferAction(_prev: FormState, fd: FormData): Prom
   redirect("/keuangan");
 }
 
-export async function setAccountArchivedAction(_prev: FormState, fd: FormData): Promise<FormState> {
+export async function setAccountArchivedAction(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
   await requireUser();
   const id = text(fd, "id");
   try {
@@ -101,13 +124,15 @@ function readLines(fd: FormData): RawLine[] | null {
   }
 }
 
-export async function createTransactionAction(_prev: FormState, fd: FormData): Promise<FormState> {
-  await requireUser();
+// Tax and discount are stored as items with these names (docs/09 D-032), so users cannot type them as item names.
+const RESERVED_ITEM_NAMES = new Set(["pajak dan service", "diskon"]);
 
+/** Reads the transaction form into a validated-by-shape input, or returns the error message to show. */
+function buildTransactionInput(
+  fd: FormData,
+  occurredAt: Date,
+): TransactionInput | { error: string } {
   const type = text(fd, "type");
-  const occurredAt = occurredAtFromDate(text(fd, "date"), new Date());
-  if (!occurredAt) return { error: ERROR_MESSAGES.INVALID_DATE };
-
   const common = {
     id: text(fd, "id") || undefined,
     occurredAt,
@@ -117,54 +142,86 @@ export async function createTransactionAction(_prev: FormState, fd: FormData): P
     source: "manual" as const,
   };
 
-  let input: TransactionInput;
   if (type === "income") {
     const total = parseRupiah(text(fd, "amount"));
     if (total === null) return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
-    input = { ...common, type: "income", totalAmount: total, toAccountId: text(fd, "accountId") };
-  } else {
-    const borneBy = text(fd, "borneBy") as "shared" | "personal_abid" | "personal_x" | "split";
-    let totalAmount: number | null;
-    const items: Extract<TransactionInput, { type: "expense" }>["items"] = [];
-    const adjustments: Extract<TransactionInput, { type: "expense" }>["adjustments"] = [];
-
-    if (borneBy === "split") {
-      const lines = readLines(fd);
-      if (!lines) return { error: ERROR_MESSAGES.INVALID_INPUT };
-      for (const line of lines.filter((l) => (l.name ?? "").trim() || (l.amount ?? "").trim())) {
-        const lineAmount = parseRupiah(line.amount ?? "");
-        if (lineAmount === null || !(line.name ?? "").trim()) return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
-        items.push({
-          name: line.name as string,
-          unitPrice: lineAmount,
-          lineAmount,
-          borneBy: line.borneBy as "shared" | "personal_abid" | "personal_x",
-        });
-      }
-      if (items.length === 0) return { error: ERROR_MESSAGES.SPLIT_NEEDS_ITEMS };
-      const tax = text(fd, "tax") === "" ? 0 : parseRupiah(text(fd, "tax"));
-      const discount = text(fd, "discount") === "" ? 0 : parseRupiah(text(fd, "discount"));
-      if (tax === null || discount === null) return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
-      if (tax > 0) adjustments.push({ name: "Pajak dan service", amount: tax });
-      if (discount > 0) adjustments.push({ name: "Diskon", amount: -discount });
-      // With items the total is derived, so it can never disagree with them (R3).
-      totalAmount = items.reduce((sum, i) => sum + i.lineAmount, 0) + tax - discount;
-    } else {
-      totalAmount = parseRupiah(text(fd, "amount"));
-    }
-    if (totalAmount === null) return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
-
-    input = {
+    return {
       ...common,
-      type: "expense",
-      totalAmount,
-      paidFromAccountId: text(fd, "accountId"),
-      fundedBy: text(fd, "fundedBy") as "abid" | "x" | "pool",
-      borneBy,
-      items,
-      adjustments,
+      type: "income",
+      totalAmount: total,
+      toAccountId: text(fd, "accountId"),
     };
   }
+
+  const borneBy = text(fd, "borneBy") as
+    | "shared"
+    | "personal_abid"
+    | "personal_x"
+    | "split";
+  let totalAmount: number | null;
+  const items: Extract<TransactionInput, { type: "expense" }>["items"] = [];
+  const adjustments: Extract<
+    TransactionInput,
+    { type: "expense" }
+  >["adjustments"] = [];
+
+  if (borneBy === "split") {
+    const lines = readLines(fd);
+    if (!lines) return { error: ERROR_MESSAGES.INVALID_INPUT };
+    for (const line of lines.filter(
+      (l) => (l.name ?? "").trim() || (l.amount ?? "").trim(),
+    )) {
+      const lineAmount = parseRupiah(line.amount ?? "");
+      if (lineAmount === null || !(line.name ?? "").trim())
+        return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
+      if (RESERVED_ITEM_NAMES.has((line.name as string).trim().toLowerCase()))
+        return { error: ERROR_MESSAGES.RESERVED_ITEM_NAME };
+      items.push({
+        name: line.name as string,
+        unitPrice: lineAmount,
+        lineAmount,
+        borneBy: line.borneBy as "shared" | "personal_abid" | "personal_x",
+      });
+    }
+    if (items.length === 0) return { error: ERROR_MESSAGES.SPLIT_NEEDS_ITEMS };
+    const tax = text(fd, "tax") === "" ? 0 : parseRupiah(text(fd, "tax"));
+    const discount =
+      text(fd, "discount") === "" ? 0 : parseRupiah(text(fd, "discount"));
+    if (tax === null || discount === null)
+      return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
+    if (tax > 0) adjustments.push({ name: "Pajak dan service", amount: tax });
+    if (discount > 0) adjustments.push({ name: "Diskon", amount: -discount });
+    // With items the total is derived, so it can never disagree with them (R3).
+    totalAmount =
+      items.reduce((sum, i) => sum + i.lineAmount, 0) + tax - discount;
+  } else {
+    totalAmount = parseRupiah(text(fd, "amount"));
+  }
+  if (totalAmount === null)
+    return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
+
+  return {
+    ...common,
+    type: "expense",
+    totalAmount,
+    paidFromAccountId: text(fd, "accountId"),
+    fundedBy: text(fd, "fundedBy") as "abid" | "x" | "pool",
+    borneBy,
+    items,
+    adjustments,
+  };
+}
+
+export async function createTransactionAction(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
+  await requireUser();
+
+  const occurredAt = occurredAtFromDate(text(fd, "date"), new Date());
+  if (!occurredAt) return { error: ERROR_MESSAGES.INVALID_DATE };
+  const input = buildTransactionInput(fd, occurredAt);
+  if ("error" in input) return input;
 
   try {
     await createTransaction(db(), input);
@@ -175,7 +232,41 @@ export async function createTransactionAction(_prev: FormState, fd: FormData): P
   redirect("/keuangan/transaksi");
 }
 
-export async function deleteTransactionAction(_prev: FormState, fd: FormData): Promise<FormState> {
+export async function updateTransactionAction(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
+  await requireUser();
+
+  const id = text(fd, "transactionId");
+  if (!z.uuid().safeParse(id).success)
+    return { error: ERROR_MESSAGES.TRANSACTION_NOT_FOUND };
+
+  try {
+    const current = await getTransaction(db(), id);
+    if (!current) return { error: ERROR_MESSAGES.TRANSACTION_NOT_FOUND };
+    // An unchanged date keeps the exact original time, so editing the amount does not reorder the list.
+    const date = text(fd, "date");
+    const occurredAt =
+      date === jakartaDate(current.occurredAt)
+        ? current.occurredAt
+        : occurredAtFromDate(date, new Date());
+    if (!occurredAt) return { error: ERROR_MESSAGES.INVALID_DATE };
+
+    const input = buildTransactionInput(fd, occurredAt);
+    if ("error" in input) return input;
+    await updateTransaction(db(), id, input);
+  } catch (e) {
+    return toState(e);
+  }
+  revalidatePath("/keuangan", "layout");
+  redirect(`/keuangan/transaksi/${id}`);
+}
+
+export async function deleteTransactionAction(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
   await requireUser();
   try {
     await deleteTransaction(db(), text(fd, "id"));
@@ -188,11 +279,15 @@ export async function deleteTransactionAction(_prev: FormState, fd: FormData): P
 
 type QuickBorneBy = "shared" | "personal_abid" | "personal_x";
 
-export async function quickAddAction(_prev: FormState, fd: FormData): Promise<FormState> {
+export async function quickAddAction(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
   await requireUser();
 
   const totalAmount = parseRupiah(text(fd, "amount"));
-  if (totalAmount === null) return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
+  if (totalAmount === null)
+    return { error: ERROR_MESSAGES.INVALID_AMOUNT_FORMAT };
   const fundedBy = text(fd, "fundedBy") as "abid" | "x" | "pool";
   const borneBy = text(fd, "borneBy") as QuickBorneBy;
   const paidFromAccountId = text(fd, "accountId");
@@ -201,7 +296,15 @@ export async function quickAddAction(_prev: FormState, fd: FormData): Promise<Fo
 
   try {
     await createTransaction(db(), {
-      id, type: "expense", occurredAt: new Date(), totalAmount, paidFromAccountId, fundedBy, borneBy, categoryId, source: "quick",
+      id,
+      type: "expense",
+      occurredAt: new Date(),
+      totalAmount,
+      paidFromAccountId,
+      fundedBy,
+      borneBy,
+      categoryId,
+      source: "quick",
     });
   } catch (e) {
     return toState(e);
@@ -213,7 +316,13 @@ export async function quickAddAction(_prev: FormState, fd: FormData): Promise<Fo
   if (text(fd, "saveTemplate") === "on" && templateName) {
     try {
       await saveTemplate(db(), {
-        id: crypto.randomUUID(), name: templateName, totalAmount, paidFromAccountId, categoryId: categoryId ?? null, fundedBy, borneBy,
+        id: crypto.randomUUID(),
+        name: templateName,
+        totalAmount,
+        paidFromAccountId,
+        categoryId: categoryId ?? null,
+        fundedBy,
+        borneBy,
       });
     } catch {
       templateFailed = true;
@@ -223,14 +332,25 @@ export async function quickAddAction(_prev: FormState, fd: FormData): Promise<Fo
   redirect(`/keuangan/cepat?ok=${id}${templateFailed ? "&tpl=gagal" : ""}`);
 }
 
-export async function runTemplateAction(_prev: FormState, fd: FormData): Promise<FormState> {
+export async function runTemplateAction(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
   await requireUser();
   const id = crypto.randomUUID();
   try {
     const t = await getTemplate(db(), text(fd, "templateId"));
     await createTransaction(db(), {
-      id, type: "expense", occurredAt: new Date(), totalAmount: t.totalAmount, paidFromAccountId: t.paidFromAccountId,
-      fundedBy: t.fundedBy, borneBy: t.borneBy, categoryId: t.categoryId ?? undefined, merchantName: t.name, source: "quick",
+      id,
+      type: "expense",
+      occurredAt: new Date(),
+      totalAmount: t.totalAmount,
+      paidFromAccountId: t.paidFromAccountId,
+      fundedBy: t.fundedBy,
+      borneBy: t.borneBy,
+      categoryId: t.categoryId ?? undefined,
+      merchantName: t.name,
+      source: "quick",
     });
   } catch (e) {
     return toState(e);
@@ -239,7 +359,10 @@ export async function runTemplateAction(_prev: FormState, fd: FormData): Promise
   redirect(`/keuangan/cepat?ok=${id}`);
 }
 
-export async function deleteTemplateAction(_prev: FormState, fd: FormData): Promise<FormState> {
+export async function deleteTemplateAction(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
   await requireUser();
   try {
     await deleteTemplate(db(), text(fd, "templateId"));
@@ -250,7 +373,10 @@ export async function deleteTemplateAction(_prev: FormState, fd: FormData): Prom
   return {};
 }
 
-export async function undoQuickAction(_prev: FormState, fd: FormData): Promise<FormState> {
+export async function undoQuickAction(
+  _prev: FormState,
+  fd: FormData,
+): Promise<FormState> {
   await requireUser();
   try {
     await deleteTransaction(db(), text(fd, "id"));
