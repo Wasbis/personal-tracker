@@ -25,12 +25,14 @@
   --primary-deep: #1c0045;
   --primary-soft: #f1e9ff;
   --focus: #6f12f6;
+  /* Fixed brand purple (same in both modes) for surfaces that always carry light text: KPI cards, buttons. */
+  --brand: #6f12f6;
 
   /* Hero header (always dark purple, so its text is always light) */
   --hero-ink: #ffffff;
   --hero-ink-muted: #e4dbf5;
   --gradient-hero: linear-gradient(52deg, #1c0044 0%, #4c00bb 100%);
-  --gradient-cta: radial-gradient(ellipse at 50% 0, #a05cfd 0, transparent 70%), linear-gradient(180deg, #9954fc, #751cf8);
+  --gradient-cta: radial-gradient(ellipse at 50% 0, #8a40fa 0, transparent 70%), linear-gradient(180deg, #7f2ff7, #6f12f6);
 
   /* Decorative pastel cards (not money meaning) */
   --card-peach: #f9b27c;
@@ -184,6 +186,7 @@
   --color-primary-ink: var(--primary-ink);
   --color-primary-deep: var(--primary-deep);
   --color-primary-soft: var(--primary-soft);
+  --color-brand: var(--brand);
   --color-focus: var(--focus);
   --color-hero-ink: var(--hero-ink);
   --color-hero-ink-muted: var(--hero-ink-muted);
@@ -219,6 +222,49 @@
   --shadow-card: var(--elev-card);
   --shadow-cta: var(--elev-cta);
   --ease-soft: var(--motion-ease);
+}
+
+@theme {
+  --animate-rise: rise 550ms var(--motion-ease) both;
+  --animate-pop: pop 220ms ease-out;
+  --animate-shake: shake 400ms ease-in-out;
+  --animate-grow: grow 800ms var(--motion-ease) both;
+  --animate-draw: draw 1100ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-fade: fade 300ms ease-out both;
+  --animate-sheet: sheet 400ms var(--motion-ease) both;
+  --animate-toast: toast 300ms var(--motion-ease) both;
+  --animate-pulse-soft: pulse-soft 1.4s ease-in-out infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes pop {
+    50% { transform: scale(1.05); }
+  }
+  @keyframes shake {
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+  @keyframes grow {
+    from { transform: scaleY(0); }
+  }
+  @keyframes draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+  }
+  @keyframes sheet {
+    from { transform: translateY(100%); }
+  }
+  @keyframes toast {
+    from { opacity: 0; transform: translateY(14px); }
+  }
+  @keyframes pulse-soft {
+    50% { opacity: 0.5; }
+  }
 }
 
 @utility bg-hero {

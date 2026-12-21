@@ -1,7 +1,14 @@
 // Shared form controls. Same look as the login form: 48px tall, token colors only (docs/04).
 import type { ReactNode } from "react";
 
-export const inputClass = "h-12 rounded-sm border border-border bg-surface px-4 text-base text-ink";
+export const inputClass =
+  "h-14 rounded-input border border-border bg-input px-5 text-base text-ink placeholder:text-ink-muted outline-none transition focus:border-primary focus:bg-surface focus:ring-4 focus:ring-primary/15";
+
+/** Class names for links and buttons that must look like the form buttons. */
+export const buttonPrimaryClass =
+  "inline-flex h-14 items-center justify-center rounded-md bg-cta px-6 font-semibold text-hero-ink shadow-cta transition-transform duration-150 active:scale-[0.97] disabled:opacity-60";
+export const buttonSecondaryClass =
+  "inline-flex h-14 items-center justify-center rounded-md border border-border bg-surface px-6 font-semibold text-ink transition-transform duration-150 active:scale-[0.97] disabled:opacity-60";
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -16,7 +23,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-sm border border-error/40 bg-error/10 px-4 py-3 text-sm text-error">
+    <p role="alert" className="rounded-md border border-error/40 bg-error/10 px-4 py-3 text-sm text-error">
       {message}
     </p>
   );
@@ -27,7 +34,7 @@ export function SubmitButton({ pending, children, pendingLabel }: { pending: boo
     <button
       type="submit"
       disabled={pending}
-      className="h-12 rounded-full bg-primary px-6 font-semibold text-primary-ink disabled:opacity-60"
+      className={buttonPrimaryClass}
     >
       {pending ? pendingLabel : children}
     </button>

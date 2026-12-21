@@ -132,22 +132,31 @@ Input nominal: keypad numerik, menampilkan format ribuan saat mengetik, menyimpa
 
 ## 5. Inventaris komponen
 
-| Komponen | Catatan |
-|---|---|
-| Button | Primer, sekunder, ghost, destruktif; tinggi minimal 48px |
-| AmountInput | Keypad numerik, format Rupiah, tombol cepat |
-| TransactionCard | Merchant, kategori, akun, nominal berwarna, badge piutang, ikon tempat bila tertaut |
-| PlaceCard | Nama, kategori, status chip, jarak, skor rata-rata, biaya rata-rata |
-| Chip/Tag | Pilihan tunggal atau jamak, tinggi 36px |
-| ParameterRating | Baris parameter dengan skor 1 sampai 5 (tap bintang/titik), bobot terlihat |
-| BottomSheet | Pilihan cepat dan form singkat; ditutup dengan drag atau tombol |
-| QuickPick | Grup tombol besar untuk "Dibayar pakai dana siapa?" dan "Ini buat siapa?" |
-| ItemRow | Nama, qty, harga, penanda pemilik (A/X/B) yang bisa di-tap bergantian |
-| PartyDot | Titik warna pihak dengan inisial |
-| OwedSummary | Ringkasan net per pihak |
-| Chart | Garis (cash flow, tren), batang (per kategori), donat dibatasi; satu seri satu warna token |
-| EmptyState, Skeleton, ErrorBanner, Toast | Lihat bagian 7 |
-| BottomNav | 5 tab (lihat docs/05) |
+Status: **ada** berarti sudah dibuat di `apps/web/src/components/` (D-038 tahap 3) dan bisa dilihat di katalog dev `/desain` (tidak tersedia di build produksi). **rencana** berarti belum ada.
+
+| Komponen | Status | Catatan |
+|---|---|---|
+| Button | ada | `buttonPrimaryClass` (gradient ungu, bayangan) dan `buttonSecondaryClass` di `ui/form.tsx`, `SubmitButton`; tinggi 56 (minimal 48). Varian destruktif ada di `DeleteButton` |
+| IconButton, IconLink | ada | 48px, varian `plain` dan `glass` (di atas hero), label wajib |
+| Input, Field, ChoiceGroup | ada | Input tinggi 56, radius 20, fokus ring ungu 4px |
+| AmountInput | ada | `MoneyInput` (teks berformat) dan `Keypad` + `AmountDisplay` (3x4, logika di `lib/keypad.ts`) |
+| HeroHeader, HeroSheet | ada | Gradient ungu, judul tengah, tombol kembali kaca; sheet putih bersudut atas 32 menimpa hero |
+| PageHeader | ada | Judul polos dengan tombol kembali dan slot aksi opsional |
+| BottomNav | ada | Bar menempel dengan lekukan dan FAB Scan di tengah, tab aktif memakai pil lembut, ikon tebal, dan label tebal |
+| QuickActions, Card, Tile, StatCard | ada | Kartu aksi cepat melayang, kartu dasar (nada pastel opsional), kartu KPI dengan lingkaran dekoratif |
+| Segmented | ada | Pil bergeser 300 ms, semantik radio |
+| BottomSheet | ada | Escape dan latar menutup, scroll terkunci, fokus kembali ke pemicu. `InstitutionPicker` menyusul dipindah ke komponen ini |
+| Toast | ada | `ToastProvider` + `useToast`, wilayah live polite, hilang 3 detik. Belum dipasang di layout |
+| EmptyState, ErrorState, Skeleton | ada | Lihat bagian 7 |
+| CountUp | ada | Angka hero menghitung naik (GSAP), nilai akhir tetap terbaca pembaca layar, mati untuk reduced motion |
+| BarChart, LineChart | ada | SVG tanpa library; tiap grup atau titik bisa difokus dan menampilkan jumlah penuh. Geometri di `lib/charts.ts` |
+| Ikon | ada | `lucide-react`, stroke 1,8 (aktif 2,4). Tidak membuat set ikon sendiri |
+| TransactionCard | rencana | Merchant, kategori, akun, nominal berwarna, badge piutang, ikon tempat bila tertaut |
+| PlaceCard | rencana | Nama, kategori, status chip, jarak, skor rata-rata, biaya rata-rata |
+| Chip/Tag | rencana | Pilihan tunggal atau jamak, tinggi 36px |
+| ParameterRating | rencana | Baris parameter dengan skor 1 sampai 5 (tap bintang/titik), bobot terlihat |
+| QuickPick | rencana | Grup tombol besar untuk "Dibayar pakai dana siapa?" dan "Ini buat siapa?" |
+| ItemRow, PartyDot, OwedSummary | rencana | Penanda pemilik A/X/B, ringkasan net per pihak |
 
 ## 6. Pola khusus
 

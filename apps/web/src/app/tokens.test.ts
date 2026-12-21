@@ -80,13 +80,28 @@ describe("hero header", () => {
   });
 });
 
+describe("buttons and brand surfaces", () => {
+  it("light text is readable on every stop of the CTA gradient", () => {
+    const stops = [...light["gradient-cta"].matchAll(/#[0-9a-f]{6}/gi)].map((m) => m[0]);
+    expect(stops.length).toBe(3);
+    for (const s of stops) expect(contrast(light["hero-ink"], s), s).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("light text is readable on the fixed brand and deep purple in both modes", () => {
+    for (const t of [light, { ...light, ...dark }]) {
+      expect(contrast(t["hero-ink"], t.brand)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(t["hero-ink"], t["primary-deep"])).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
 describe("theme blocks", () => {
   it("system dark block has exactly the dark tokens", () => {
     expect(system).toEqual(dark);
   });
 
   it("dark overrides every colour token that light defines", () => {
-    const colourKeys = Object.keys(light).filter((k) => /^#/.test(light[k]) && !k.startsWith("hero-") && k !== "primary-deep");
+    const colourKeys = Object.keys(light).filter((k) => /^#/.test(light[k]) && !k.startsWith("hero-") && k !== "primary-deep" && k !== "brand");
     for (const k of colourKeys) expect(dark, k).toHaveProperty(k);
   });
 });
