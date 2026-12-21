@@ -1,0 +1,40 @@
+# apps/ocr
+
+Layanan baca gambar untuk scan struk dan screenshot (docs/06). Hanya membaca: menerima gambar, mengembalikan JSON sesuai skema. Validasi, deteksi duplikat, dan keputusan lain ada di aplikasi web. Tanpa database, tanpa menyimpan gambar, tanpa mencatat isi gambar atau teks ke log.
+
+Status: kerangka (W3-03 awal). Engine OCR dan parser aturan belum diisi:
+- `app/engines/paddle.py` dan `tesseract.py` dilengkapi di W3-02 setelah model dipilih.
+- `app/parser.py` diisi di W3-04. Sekarang mengembalikan hasil kosong dengan peringatan.
+
+## Menjalankan
+
+```bash
+cd apps/ocr
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev]"
+.venv/bin/python -m pytest            # tes
+OCR_ENGINE=paddle .venv/bin/uvicorn app.main:app --port 8001   # setelah engine terpasang
+```
+
+## Endpoint
+
+| Method | Path | Isi |
+|---|---|---|
+| GET | `/health` | `{"status":"ok","engine_ready":bool}` |
+| POST | `/scan` | multipart `image` (JPEG, PNG, WebP, maks 10 MB). Balasan: `ScanResult`. Header `X-Elapsed-Ms` |
+
+Kode galat: 401 token salah, 413 terlalu besar, 415 tipe tidak didukung, 422 gambar tidak terbaca, 503 engine belum diatur, 504 lewat 60 detik.
+
+## Konfigurasi (environment)
+
+| Variabel | Fungsi |
+|---|---|
+| `OCR_ENGINE` | `paddle` atau `tesseract`. Kosong berarti `/scan` membalas 503 |
+| `OCR_INTERNAL_TOKEN` | Bila diisi, `/scan` wajib header `X-Internal-Token` yang sama. Wajib diisi di server |
+
+## Keamanan dan privasi
+
+- Port 8001 hanya untuk jaringan internal compose. Jangan dipublikasikan ke host atau tunnel.
+- Gambar diproses di memori, dirotasi sesuai EXIF, lalu metadata (GPS, perangkat) dibuang dan sisi terpanjang diperkecil ke 1600 px.
+- Satu gambar pada satu waktu (batas memori), batas waktu 60 detik.
+- Dokumentasi otomatis (`/docs`, `/openapi.json`) dimatikan.
