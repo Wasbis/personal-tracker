@@ -16,6 +16,21 @@ python3 -m venv .venv
 OCR_ENGINE=paddle .venv/bin/uvicorn app.main:app --port 8001   # setelah engine terpasang
 ```
 
+## Evaluasi model (W3-02)
+
+Skrip di `eval/` menilai engine terhadap ground truth di `data/ocr-samples/` memakai metrik dan ambang docs/06 bagian 7: akurasi merchant, tanggal, total, F1 item, tingkat JSON invalid, waktu (median dan p95), memori puncak, kalibrasi confidence, dan rincian per kelompok sampel.
+
+```bash
+.venv/bin/python -m eval.run_eval oracle --samples ../../data/ocr-samples    # uji diri, harus 100 persen
+.venv/bin/python -m eval.run_eval run --engine paddle --samples ../../data/ocr-samples --out results/paddle.json
+.venv/bin/python -m eval.run_eval score --predictions results/preds --samples ../../data/ocr-samples
+```
+
+- Jalankan di server produksi (i5-7500), bukan di PC pengembangan, dan satu engine per proses supaya angka memori milik engine itu saja.
+- Hanya sampel yang punya `<id>.json` dan gambar di `anon/` yang dinilai. Yang belum lengkap dilewati dengan pesan.
+- Ground truth memakai nilai datar (lihat `_template.json`). Tulis `"jam tidak tertera"` di `warnings` bila gambar tanpa jam, supaya tanggal dinilai sampai hari.
+- Folder `results/` tidak masuk git.
+
 ## Endpoint
 
 | Method | Path | Isi |

@@ -6,6 +6,7 @@ Kolom Tipe: Ditambah, Diubah, Diperbaiki, Dihapus, Docs, Catatan. Kolom Rujukan:
 
 | Tanggal | Tipe | Perubahan | Rujukan |
 |---|---|---|---|
+| 2026-12-21 | Ditambah | Skrip evaluasi `apps/ocr/eval` (W3-02): metrik docs/06 bagian 7 (merchant, tanggal, total, F1 item, JSON invalid, median dan p95, memori puncak, kalibrasi confidence, rincian per kelompok), keputusan lolos atau tidak terhadap ambang, mode `run`, `score`, dan `oracle` (uji diri). 46 tes Python lolos | W3-02 |
 | 2026-12-21 | Ditambah | Kerangka `apps/ocr` (FastAPI): skema Pydantic ketat sesuai docs/06, endpoint `/health` dan `/scan`, pra-proses gambar, batas ukuran, waktu, dan konkurensi, token internal, Dockerfile, README. Engine dan parser masih kerangka. 23 tes Python lolos | W3-03, D-037 |
 | 2026-12-21 | Diubah | Pilihan bank atau dompet di form akun kini berupa lembar dari bawah dengan logo, kolom cari, dan kelompok jenis (sebelumnya dropdown bawaan browser tanpa logo). Tautan "Ajukan" dipindah ke dalam lembar | D-036 |
 | 2026-12-21 | Ditambah | Institusi keuangan di database: tabel `institution` (61 bank, dompet digital, dan paylater dari docs/14) dan `institution_request`, kolom `account.institution_id` dan `user.role`, migrasi 0003. Pilih bank atau dompet saat membuat akun (disaring sesuai jenis akun, dengan logo), form "Ajukan bank atau dompet", dan halaman `/pengaturan/institusi` khusus pemilik untuk menyetujui atau menolak. 187 test lolos (termasuk M1) | D-036 |
