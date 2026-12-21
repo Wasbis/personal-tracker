@@ -15,6 +15,7 @@ import { placeScoreSummary } from "@/lib/places/reviews";
 import { listVisitsForPlace, summarizeVisits } from "@/lib/places/visits";
 import { deletePlaceAction, deleteVisitAction } from "../actions";
 import { StatusBadge } from "../status-badge";
+import { buttonPrimaryClass, buttonSecondaryClass } from "@/components/ui/form";
 
 export const metadata: Metadata = { title: "Detail tempat" };
 
@@ -37,7 +38,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <>
-      <PageHeader title={p.name} subtitle={[p.category, ...p.tags.map((t) => `#${t}`)].join(" · ")} />
+      <PageHeader backHref="/tempat" title={p.name} subtitle={[p.category, ...p.tags.map((t) => `#${t}`)].join(" · ")} />
 
       <section className="mb-4 flex flex-col gap-3 rounded-lg border border-border bg-surface p-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -62,7 +63,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </p>
         )}
         {mapsHref ? (
-          <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold">
+          <a href={mapsHref} target="_blank" rel="noopener noreferrer" className={buttonSecondaryClass}>
             Buka Maps
           </a>
         ) : null}
@@ -97,7 +98,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         )}
       </section>
 
-      <Link href={`/tempat/kunjungan/baru?tempat=${p.id}`} className="mb-6 flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-ink">
+      <Link href={`/tempat/kunjungan/baru?tempat=${p.id}`} className={`${buttonPrimaryClass} mb-6`}>
         Catat kunjungan
       </Link>
 
@@ -183,7 +184,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       ) : null}
 
       <div className="flex flex-col gap-3">
-        <Link href={`/tempat/${p.id}/ubah`} className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold">
+        <Link href={`/tempat/${p.id}/ubah`} className={buttonSecondaryClass}>
           Ubah tempat
         </Link>
         <DeleteButton

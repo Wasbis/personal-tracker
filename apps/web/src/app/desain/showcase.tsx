@@ -6,7 +6,7 @@ import { BottomNav } from "@/components/nav/bottom-nav";
 import { BarChart } from "@/components/charts/bar-chart";
 import { LineChart } from "@/components/charts/line-chart";
 import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { Card, QuickActions, StatCard, Tile } from "@/components/ui/card";
+import { Card, LinkRows, QuickActions, StatCard, Tile } from "@/components/ui/card";
 import { CountUp } from "@/components/ui/count-up";
 import { buttonPrimaryClass, buttonSecondaryClass, ChoiceGroup, Field, FormError, inputClass } from "@/components/ui/form";
 import { IconButton } from "@/components/ui/icon-button";
@@ -63,6 +63,10 @@ function Inner() {
             { href: "#", label: "Riwayat", icon: History },
           ]}
         />
+
+        <Section title="Daftar menu">
+          <LinkRows label="Contoh" items={[{ href: "#a", label: "Budget", hint: "Sisa bulan ini", icon: Wallet }, { href: "#b", label: "Laporan", hint: "Pengeluaran 6 bulan", icon: History }]} />
+        </Section>
 
         <Section title="Judul halaman">
           <PageHeader title="Keuangan" subtitle="Akun, transaksi, dan budget" backHref="#" />

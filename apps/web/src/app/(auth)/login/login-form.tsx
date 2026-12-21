@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Field, FormError, inputClass, SubmitButton } from "@/components/ui/form";
 import { loginAction, type LoginState } from "./actions";
 
 const initial: LoginState = {};
@@ -10,8 +11,7 @@ export function LoginForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1.5 text-sm text-ink-muted">
-        Username
+      <Field label="Username">
         <input
           name="username"
           type="text"
@@ -20,31 +20,16 @@ export function LoginForm() {
           autoCorrect="off"
           spellCheck={false}
           required
-          className="h-12 rounded-sm border border-border bg-surface px-4 text-base text-ink"
+          className={inputClass}
         />
-      </label>
-      <label className="flex flex-col gap-1.5 text-sm text-ink-muted">
-        Password
-        <input
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          className="h-12 rounded-sm border border-border bg-surface px-4 text-base text-ink"
-        />
-      </label>
-      {state.error ? (
-        <p role="alert" className="rounded-sm border border-error/40 bg-error/10 px-4 py-3 text-sm text-error">
-          {state.error}
-        </p>
-      ) : null}
-      <button
-        type="submit"
-        disabled={pending}
-        className="h-12 rounded-full bg-primary px-6 font-semibold text-primary-ink disabled:opacity-60"
-      >
-        {pending ? "Masuk..." : "Masuk"}
-      </button>
+      </Field>
+      <Field label="Password">
+        <input name="password" type="password" autoComplete="current-password" required className={inputClass} />
+      </Field>
+      <FormError message={state.error} />
+      <SubmitButton pending={pending} pendingLabel="Masuk...">
+        Masuk
+      </SubmitButton>
     </form>
   );
 }

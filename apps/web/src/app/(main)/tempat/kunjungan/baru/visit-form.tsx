@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ChoiceGroup, Field, FormError, inputClass } from "@/components/ui/form";
+import { ChoiceGroup, Field, FormError, buttonPrimaryClass, buttonSecondaryClass, inputClass } from "@/components/ui/form";
 import { MoneyInput } from "@/components/ui/money-input";
 import { VISIT_PURPOSE } from "@/lib/db/schema";
 import { VISIT_PURPOSE_LABELS } from "@/lib/places/labels";
@@ -155,10 +155,10 @@ export function VisitForm({
 
       <FormError message={state.error} />
       <div className="grid grid-cols-2 gap-3">
-        <button type="submit" disabled={pending} className="h-12 rounded-full border border-border bg-surface-2 font-semibold disabled:opacity-60">
+        <button type="submit" disabled={pending} className={buttonSecondaryClass}>
           {pending ? "Menyimpan..." : "Simpan"}
         </button>
-        <button type="submit" name="after" value="review" disabled={pending} className="h-12 rounded-full bg-primary font-semibold text-primary-ink disabled:opacity-60">
+        <button type="submit" name="after" value="review" disabled={pending} className={buttonPrimaryClass}>
           Simpan + review
         </button>
       </div>

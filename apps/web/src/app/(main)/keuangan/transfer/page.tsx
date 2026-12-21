@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
 
   return (
     <>
-      <PageHeader title="Transfer" subtitle="Pindah uang antar akun. Tidak dihitung sebagai pengeluaran." />
+      <PageHeader backHref="/keuangan" title="Transfer" subtitle="Pindah uang antar akun. Tidak dihitung sebagai pengeluaran." />
       {options.length < 2 ? (
         <EmptyState title="Butuh minimal dua akun" hint="Tambah akun dulu, lalu kembali ke sini." />
       ) : (

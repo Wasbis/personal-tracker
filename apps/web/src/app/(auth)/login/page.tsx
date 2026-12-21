@@ -10,12 +10,15 @@ export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/keuangan");
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-sm flex-col justify-center gap-8 px-4 py-10">
-      <header className="flex flex-col gap-2">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
+      <header className="bg-hero px-6 pb-24 pt-[calc(env(safe-area-inset-top)+4rem)] text-hero-ink">
         <h1 className="text-4xl font-bold tracking-tight">{APP_NAME}</h1>
-        <p className="text-ink-muted">{APP_DESCRIPTION}</p>
+        <p className="mt-2 text-hero-ink-muted">{APP_DESCRIPTION}</p>
       </header>
-      <LoginForm />
+      <div className="relative -mt-8 flex-1 rounded-t-xl bg-bg px-6 pt-8">
+        <h2 className="mb-6 text-xl font-bold">Masuk</h2>
+        <LoginForm />
+      </div>
     </main>
   );
 }

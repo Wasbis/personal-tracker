@@ -6,9 +6,9 @@ export const inputClass =
 
 /** Class names for links and buttons that must look like the form buttons. */
 export const buttonPrimaryClass =
-  "inline-flex h-14 items-center justify-center rounded-md bg-cta px-6 font-semibold text-hero-ink shadow-cta transition-transform duration-150 active:scale-[0.97] disabled:opacity-60";
+  "flex min-h-14 items-center justify-center rounded-md bg-cta px-6 text-center font-semibold text-hero-ink shadow-cta transition-transform duration-150 active:scale-[0.97] disabled:opacity-60";
 export const buttonSecondaryClass =
-  "inline-flex h-14 items-center justify-center rounded-md border border-border bg-surface px-6 font-semibold text-ink transition-transform duration-150 active:scale-[0.97] disabled:opacity-60";
+  "flex min-h-14 items-center justify-center rounded-md border border-border bg-surface px-6 text-center font-semibold text-ink transition-transform duration-150 active:scale-[0.97] disabled:opacity-60";
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (

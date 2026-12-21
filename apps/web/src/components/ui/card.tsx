@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import { ChevronRight, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -61,5 +61,31 @@ export function StatCard({ tone = "deep", label, value, icon: Icon }: { tone?: "
       <p className="relative mt-6 text-sm text-hero-ink-muted">{label}</p>
       <p className="relative text-lg font-semibold tabular-nums">{value}</p>
     </div>
+  );
+}
+
+export type LinkRowItem = { href: string; label: string; hint?: string; icon: LucideIcon };
+
+/** Card with a list of navigation rows (icon, label, optional hint, chevron). Each row is a 56px tap target. */
+export function LinkRows({ items, label }: { items: LinkRowItem[]; label: string }) {
+  return (
+    <nav aria-label={label}>
+      <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
+        {items.map(({ href, label: text, hint, icon: Icon }) => (
+          <li key={href}>
+            <Link href={href} className="flex min-h-14 items-center gap-3 px-4 py-3 active:bg-surface-2">
+              <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-soft text-primary">
+                <Icon size={20} strokeWidth={1.8} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-medium">{text}</span>
+                {hint ? <span className="block truncate text-xs text-ink-muted">{hint}</span> : null}
+              </span>
+              <ChevronRight aria-hidden size={20} strokeWidth={1.8} className="shrink-0 text-ink-muted" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

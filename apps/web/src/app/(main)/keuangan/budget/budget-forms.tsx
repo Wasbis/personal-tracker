@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Field, FormError, inputClass, SubmitButton } from "@/components/ui/form";
+import { Field, FormError, SubmitButton, buttonSecondaryClass, inputClass } from "@/components/ui/form";
 import { MoneyInput } from "@/components/ui/money-input";
 import { clearBudgetAction, copyBudgetAction, setBudgetAction, setSharedShareAction } from "./actions";
 
@@ -48,7 +48,7 @@ export function CopyForm({ month }: { month: string }) {
     <form action={formAction} className="flex flex-col gap-2">
       <input type="hidden" name="month" value={month} />
       <FormError message={state.error} />
-      <button type="submit" disabled={pending} className="h-12 rounded-full border border-border bg-surface-2 font-semibold disabled:opacity-60">
+      <button type="submit" disabled={pending} className={buttonSecondaryClass}>
         {pending ? "Menyalin..." : "Salin budget dari bulan sebelumnya"}
       </button>
     </form>

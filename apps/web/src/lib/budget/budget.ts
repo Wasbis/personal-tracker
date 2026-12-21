@@ -29,6 +29,19 @@ export function addMonths(month: string, delta: number): string {
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, "0")}`;
 }
 
+/** The last `count` month keys ending at `current`, oldest first: recentMonths("2026-12", 3) is 2026-10, 2026-11, 2026-12. */
+export function recentMonths(current: string, count: number): string[] {
+  return Array.from({ length: Math.max(0, count) }, (_, i) => addMonths(current, i - (count - 1)));
+}
+
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+/** "2026-12" to "Des". Empty string when malformed. */
+export function shortMonthLabel(month: string): string {
+  const m = /^\d{4}-(0[1-9]|1[0-2])$/.exec(month);
+  return m ? SHORT_MONTHS[Number(m[1]) - 1] : "";
+}
+
 export function daysInMonth(month: string): number {
   const [y, m] = month.split("-").map(Number);
   return new Date(Date.UTC(y, m, 0)).getUTCDate();

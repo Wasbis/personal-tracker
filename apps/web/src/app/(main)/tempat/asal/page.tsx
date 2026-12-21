@@ -12,7 +12,7 @@ export default async function Page() {
   const origins = await listOrigins(getDb() as unknown as Db);
   return (
     <>
-      <PageHeader title="Titik asal" subtitle="Jarak tempat dihitung dari titik-titik ini (garis lurus)" />
+      <PageHeader backHref="/tempat" title="Titik asal" subtitle="Jarak tempat dihitung dari titik-titik ini (garis lurus)" />
       {origins.length === 0 ? (
         <div className="mb-4">
           <EmptyState title="Belum ada titik asal" hint="Tambah rumah atau kantor supaya jarak dan waktu tempuh muncul." />

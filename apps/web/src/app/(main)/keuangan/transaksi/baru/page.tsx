@@ -26,7 +26,7 @@ export default async function Page() {
 
   return (
     <>
-      <PageHeader title="Catat transaksi" subtitle="Pengeluaran atau pemasukan" />
+      <PageHeader backHref="/keuangan" title="Catat transaksi" subtitle="Pengeluaran atau pemasukan" />
       {options.length === 0 ? (
         <EmptyState title="Belum ada akun" hint="Tambah akun dulu, lalu kembali ke sini." />
       ) : (

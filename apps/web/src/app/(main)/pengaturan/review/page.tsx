@@ -12,7 +12,7 @@ export default async function Page() {
   const parameters = await listParameters(getDb() as unknown as Db, { includeInactive: true });
   return (
     <>
-      <PageHeader title="Parameter review" subtitle="Skor total = rata-rata berbobot dari parameter yang dinilai" />
+      <PageHeader backHref="/pengaturan" title="Parameter review" subtitle="Skor total = rata-rata berbobot dari parameter yang dinilai" />
       <p className="mb-4 rounded-lg border border-border bg-surface p-4 text-sm text-ink-muted">
         Mengubah bobot tidak mengubah review yang sudah ada. Pakai &quot;Hitung ulang&quot; di bawah bila mau menerapkan bobot baru ke semuanya.
       </p>

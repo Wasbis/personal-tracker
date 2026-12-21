@@ -6,7 +6,7 @@ import { SESSION_COOKIE } from "@/lib/auth/session";
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/login") return NextResponse.next();
-  // Component catalogue (D-038): open in development only; in production the page itself returns 404.
+  // Component catalogue (D-040): open in development only; in production the page itself returns 404.
   if (pathname === "/desain" && process.env.NODE_ENV !== "production") return NextResponse.next();
   if (!request.cookies.has(SESSION_COOKIE)) {
     return NextResponse.redirect(new URL("/login", request.url));

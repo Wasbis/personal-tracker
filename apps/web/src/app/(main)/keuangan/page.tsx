@@ -1,7 +1,10 @@
+import { ArrowLeftRight, ChartLine, History, Landmark, PiggyBank, Plus, ReceiptText, ScanLine } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InstitutionLogo } from "@/components/ui/institution-logo";
-import { EmptyState, PageHeader } from "@/components/ui/page-header";
+import { LinkRows, QuickActions } from "@/components/ui/card";
+import { CountUp } from "@/components/ui/count-up";
+import { EmptyState, HeroHeader, HeroSheet } from "@/components/ui/page-header";
 import { getDb } from "@/lib/db";
 import type { Db } from "@/lib/db/types";
 import { listAccounts, summarizeAccounts, type AccountWithBalance, type PartyCode } from "@/lib/ledger/accounts";
@@ -41,52 +44,33 @@ export default async function Page() {
 
   return (
     <>
-      <PageHeader title="Keuangan" subtitle="Akun, transaksi, dan budget" />
+      <HeroHeader title="Keuangan">
+        <p className="text-sm text-hero-ink-muted">Kekayaan bersih Abid</p>
+        <CountUp value={summary.netWorthAmount} className="text-4xl font-medium tracking-tight" />
+        <p className="mt-2 text-xs text-hero-ink-muted">Hanya akun Abid yang aktif. Kartu kredit mengurangi total.</p>
+      </HeroHeader>
 
-      <section className="mb-4 flex flex-col gap-1 rounded-lg bg-card-mint p-5">
-        <p className="text-sm text-ink-muted">Kekayaan bersih Abid</p>
-        <p className="text-3xl font-bold">{formatRupiah(summary.netWorthAmount)}</p>
-        <p className="text-xs text-ink-muted">Hanya akun Abid yang aktif. Kartu kredit mengurangi total.</p>
-      </section>
+      <HeroSheet>
+        <QuickActions
+          items={[
+            { href: "/keuangan/cepat", label: "Catat", icon: Plus },
+            { href: "/scan", label: "Scan", icon: ScanLine },
+            { href: "/keuangan/transfer", label: "Transfer", icon: ArrowLeftRight },
+            { href: "/keuangan/transaksi", label: "Riwayat", icon: History },
+          ]}
+        />
 
-      <div className="mb-6 grid grid-cols-2 gap-3">
-        <Link
-          href="/keuangan/cepat"
-          className="col-span-2 flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-ink"
-        >
-          Tambah cepat
-        </Link>
-        <Link
-          href="/keuangan/transaksi/baru"
-          className="col-span-2 flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
-        >
-          Catat lengkap (item, pajak, pemasukan)
-        </Link>
-        <Link
-          href="/keuangan/akun/baru"
-          className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
-        >
-          Tambah akun
-        </Link>
-        <Link
-          href="/keuangan/transfer"
-          className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
-        >
-          Transfer
-        </Link>
-        <Link
-          href="/keuangan/transaksi"
-          className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
-        >
-          Semua transaksi
-        </Link>
-        <Link
-          href="/keuangan/budget"
-          className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
-        >
-          Budget
-        </Link>
-      </div>
+        <div className="mb-6">
+          <LinkRows
+            label="Menu keuangan"
+            items={[
+              { href: "/keuangan/transaksi/baru", label: "Catat lengkap", hint: "Item, pajak, pemasukan", icon: ReceiptText },
+              { href: "/keuangan/budget", label: "Budget", hint: "Sisa bulan ini", icon: PiggyBank },
+              { href: "/keuangan/laporan", label: "Laporan", hint: "Pengeluaran 6 bulan terakhir", icon: ChartLine },
+              { href: "/keuangan/akun/baru", label: "Tambah akun", hint: "Rekening, dompet, kartu", icon: Landmark },
+            ]}
+          />
+        </div>
 
       {!hasOwnAccounts ? (
         <div className="mb-6">
@@ -112,6 +96,7 @@ export default async function Page() {
           </section>
         );
       })}
+      </HeroSheet>
     </>
   );
 }

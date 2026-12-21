@@ -4,7 +4,7 @@ import { Showcase } from "./showcase";
 
 export const metadata: Metadata = { title: "Katalog komponen" };
 
-/** Developer catalogue of the design system components (D-038). Not available in production builds. */
+/** Developer catalogue of the design system components (D-040). Not available in production builds. */
 export default function Page() {
   if (process.env.NODE_ENV === "production") notFound();
   return <Showcase />;

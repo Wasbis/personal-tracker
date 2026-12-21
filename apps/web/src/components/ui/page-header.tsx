@@ -5,7 +5,7 @@ import { IconLink } from "./icon-button";
 /** Plain page title on the page background. */
 export function PageHeader({ title, subtitle, backHref, action }: { title: string; subtitle?: string; backHref?: string; action?: ReactNode }) {
   return (
-    <header className="flex items-start gap-3 pb-4 pt-6">
+    <header className="flex items-start gap-3 pb-4 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
       {backHref ? (
         <IconLink href={backHref} label="Kembali">
           <ChevronLeft aria-hidden size={24} strokeWidth={1.8} />

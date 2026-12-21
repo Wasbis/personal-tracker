@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <>
-      <PageHeader title="Ubah tempat" subtitle={p.name} />
+      <PageHeader backHref="/tempat" title="Ubah tempat" subtitle={p.name} />
       <PlaceForm
         initial={{
           id: p.id,

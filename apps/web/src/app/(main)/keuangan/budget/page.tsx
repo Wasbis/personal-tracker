@@ -102,7 +102,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
 
   return (
     <>
-      <PageHeader title="Budget" subtitle="Hanya bagian yang kamu tanggung. Transfer tidak dihitung." />
+      <PageHeader backHref="/keuangan" title="Budget" subtitle="Hanya bagian yang kamu tanggung. Transfer tidak dihitung." />
 
       <nav aria-label="Pilih bulan" className="mb-4 flex items-center justify-between gap-2">
         <Link href={`/keuangan/budget?bulan=${addMonths(month, -1)}`} aria-label="Bulan sebelumnya" className="flex size-12 items-center justify-center rounded-full border border-border bg-surface">

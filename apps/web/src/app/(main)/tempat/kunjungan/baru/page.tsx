@@ -11,6 +11,7 @@ import { getQuickDefaults } from "@/lib/ledger/quick";
 import { listCategories } from "@/lib/ledger/transactions";
 import { listPlaces } from "@/lib/places/places";
 import { VisitForm } from "./visit-form";
+import { buttonPrimaryClass } from "@/components/ui/form";
 
 export const metadata: Metadata = { title: "Catat kunjungan" };
 
@@ -30,9 +31,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   if (places.length === 0) {
     return (
       <>
-        <PageHeader title="Catat kunjungan" />
+        <PageHeader backHref="/tempat" title="Catat kunjungan" />
         <EmptyState title="Belum ada tempat" hint="Tambah tempat dulu, lalu catat kunjungannya." />
-        <Link href="/tempat/baru" className="mt-4 flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-ink">
+        <Link href="/tempat/baru" className={`${buttonPrimaryClass} mt-4`}>
           Tambah tempat
         </Link>
       </>
@@ -50,7 +51,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
 
   return (
     <>
-      <PageHeader title="Catat kunjungan" subtitle="Kapan, bareng siapa, dan berapa biayanya" />
+      <PageHeader backHref="/tempat" title="Catat kunjungan" subtitle="Kapan, bareng siapa, dan berapa biayanya" />
       <VisitForm
         places={places.map((p) => ({ id: p.id, name: p.name }))}
         selectedPlaceId={selected}

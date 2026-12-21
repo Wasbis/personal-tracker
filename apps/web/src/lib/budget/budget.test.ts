@@ -19,9 +19,25 @@ import {
   getBudgetOverview,
   getSharedSharePercent,
   monthRange,
+  recentMonths,
   setBudget,
   setSharedSharePercent,
+  shortMonthLabel,
 } from "./budget";
+
+describe("recentMonths and shortMonthLabel", () => {
+  it("lists months oldest first, across a year boundary", () => {
+    expect(recentMonths("2026-12", 3)).toEqual(["2026-10", "2026-11", "2026-12"]);
+    expect(recentMonths("2026-02", 4)).toEqual(["2025-11", "2025-12", "2026-01", "2026-02"]);
+    expect(recentMonths("2026-12", 1)).toEqual(["2026-12"]);
+    expect(recentMonths("2026-12", 0)).toEqual([]);
+  });
+  it("labels months in Indonesian", () => {
+    expect(shortMonthLabel("2026-08")).toBe("Agu");
+    expect(shortMonthLabel("2026-05")).toBe("Mei");
+    expect(shortMonthLabel("2026-13")).toBe("");
+  });
+});
 
 describe("pure helpers", () => {
   it("moves between months across a year boundary", () => {

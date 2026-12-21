@@ -11,6 +11,7 @@ import { formatRupiah } from "@/lib/money";
 import { QuickForm } from "./quick-form";
 import { TemplateList, TemplateManage } from "./template-list";
 import { UndoForm } from "./undo-form";
+import { buttonPrimaryClass } from "@/components/ui/form";
 
 export const metadata: Metadata = { title: "Tambah cepat" };
 
@@ -31,9 +32,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   if (usable.length === 0) {
     return (
       <>
-        <PageHeader title="Tambah cepat" />
+        <PageHeader backHref="/keuangan" title="Tambah cepat" />
         <EmptyState title="Belum ada akun" hint="Tambah akun dulu, lalu kembali ke sini." />
-        <Link href="/keuangan/akun/baru" className="mt-4 flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-ink">
+        <Link href="/keuangan/akun/baru" className={`${buttonPrimaryClass} mt-4`}>
           Tambah akun
         </Link>
       </>
@@ -51,7 +52,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
 
   return (
     <>
-      <PageHeader title="Tambah cepat" subtitle="Nominal, kategori, simpan" />
+      <PageHeader backHref="/keuangan" title="Tambah cepat" subtitle="Nominal, kategori, simpan" />
 
       {saved ? (
         <section role="status" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-success/50 bg-success/10 p-4">

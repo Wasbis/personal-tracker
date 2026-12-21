@@ -18,7 +18,7 @@ function short(n: number): string {
 }
 
 /**
- * Income vs expense bars, drawn with SVG (no chart library, D-038). Each group is a focusable button that shows a
+ * Income vs expense bars, drawn with SVG (no chart library, D-040). Each group is a focusable button that shows a
  * tooltip with the full amounts; the text of every group is also its accessible name.
  */
 export function BarChart({ data, ariaLabel }: { data: BarDatum[]; ariaLabel: string }) {

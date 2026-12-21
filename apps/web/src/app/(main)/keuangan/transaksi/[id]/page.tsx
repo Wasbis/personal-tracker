@@ -9,6 +9,7 @@ import { BORNE_BY_LABELS, PARTY_LABELS, REIMBURSEMENT_LABELS, TRANSACTION_TYPE_L
 import { getTransaction } from "@/lib/ledger/transactions";
 import { formatRupiah } from "@/lib/money";
 import { DeleteForm } from "./delete-form";
+import { buttonSecondaryClass } from "@/components/ui/form";
 
 export const metadata: Metadata = { title: "Detail transaksi" };
 
@@ -32,7 +33,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <>
-      <PageHeader title={t.merchantName ?? TRANSACTION_TYPE_LABELS[t.type] ?? t.type} subtitle={dateFormat.format(t.occurredAt)} />
+      <PageHeader backHref="/keuangan/transaksi" title={t.merchantName ?? TRANSACTION_TYPE_LABELS[t.type] ?? t.type} subtitle={dateFormat.format(t.occurredAt)} />
 
       <section className="mb-4 flex flex-col gap-1 rounded-lg bg-card-peach p-5">
         <p className="text-sm text-ink-muted">{TRANSACTION_TYPE_LABELS[t.type] ?? t.type}</p>
@@ -109,7 +110,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {editable ? (
         <Link
           href={`/keuangan/transaksi/${t.id}/ubah`}
-          className="mb-3 flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
+          className={`${buttonSecondaryClass} mb-3`}
         >
           Ubah transaksi
         </Link>

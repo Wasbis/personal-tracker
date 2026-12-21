@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormError, inputClass } from "@/components/ui/form";
+import { FormError, buttonPrimaryClass, buttonSecondaryClass, inputClass } from "@/components/ui/form";
 import { INSTITUTION_KIND_LABELS } from "@/lib/ledger/labels";
 import { approveRequestAction, rejectRequestAction, type FormState } from "./actions";
 
@@ -32,7 +32,7 @@ export function RequestCard({ id, name, kind, note, requestedBy }: { id: string;
           ))}
         </select>
         <input name="adminNote" maxLength={300} placeholder="Catatan (opsional)" aria-label="Catatan" className={inputClass} />
-        <button type="submit" disabled={busy} className="h-12 rounded-full bg-primary font-semibold text-primary-ink disabled:opacity-60">
+        <button type="submit" disabled={busy} className={buttonPrimaryClass}>
           {approving ? "Menyimpan..." : "Setujui dan tambahkan"}
         </button>
         <FormError message={approveState.error} />
@@ -40,7 +40,7 @@ export function RequestCard({ id, name, kind, note, requestedBy }: { id: string;
       <form action={reject} className="flex flex-col gap-2">
         <input type="hidden" name="requestId" value={id} />
         <input name="adminNote" maxLength={300} placeholder="Alasan menolak (opsional)" aria-label="Alasan menolak" className={inputClass} />
-        <button type="submit" disabled={busy} className="h-12 rounded-full border border-border bg-surface-2 font-medium disabled:opacity-60">
+        <button type="submit" disabled={busy} className={buttonSecondaryClass}>
           {rejecting ? "Menolak..." : "Tolak"}
         </button>
         <FormError message={rejectState.error} />

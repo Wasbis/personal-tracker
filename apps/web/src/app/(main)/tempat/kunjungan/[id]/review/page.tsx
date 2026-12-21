@@ -28,7 +28,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   return (
     <>
-      <PageHeader title={`Review ${PARTY_LABELS[reviewer]}`} subtitle={v.placeName} />
+      <PageHeader backHref="/tempat" title={`Review ${PARTY_LABELS[reviewer]}`} subtitle={v.placeName} />
       <nav aria-label="Pilih penilai" className="mb-4 flex gap-2">
         {(["abid", "x"] as const).map((who) => (
           <Link

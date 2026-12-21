@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 type Tab = { href: string; label: string; icon: LucideIcon };
 
-// 5 tabs, docs/05-UX-IA-FLOWS.md section 1. Scan is the floating button in the notch (D-038).
+// 5 tabs, docs/05-UX-IA-FLOWS.md section 1. Scan is the floating button in the notch (D-040).
 const LEFT: Tab[] = [
   { href: "/tempat", label: "Tempat", icon: MapPin },
   { href: "/keuangan", label: "Keuangan", icon: Wallet },
@@ -35,7 +35,7 @@ function TabLink({ tab, active }: { tab: Tab; active: boolean }) {
   );
 }
 
-/** Docked bar with a notch and a floating Scan button in the middle (docs/04 section 2, D-038). */
+/** Docked bar with a notch and a floating Scan button in the middle (docs/04 section 2, D-040). */
 export function BottomNav() {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);

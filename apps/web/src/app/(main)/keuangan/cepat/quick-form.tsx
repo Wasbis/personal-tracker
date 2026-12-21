@@ -1,17 +1,15 @@
 "use client";
 
-import { Delete } from "lucide-react";
 import { useActionState, useState } from "react";
 import { ChoiceGroup, Field, FormError, inputClass, SubmitButton } from "@/components/ui/form";
-import { formatRupiah } from "@/lib/money";
+import { AmountDisplay, Keypad } from "@/components/ui/keypad";
+import { applyKey, isBlocked, type KeypadKey } from "@/lib/keypad";
 import { quickAddAction, type FormState } from "../actions";
 
 export type QuickAccount = { id: string; name: string; ownerCode: "abid" | "x" | "pool" };
 export type QuickCategory = { id: string; name: string };
 
 const initial: FormState = {};
-const MAX_DIGITS = 12;
-const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "000", "0", "del"] as const;
 
 const BEARERS = [
   { value: "personal_abid", label: "Abid" },
@@ -43,12 +41,11 @@ export function QuickForm({
   const account = accounts.find((a) => a.id === accountId) ?? accounts[0];
   const amount = Number(digits || "0");
 
-  const press = (key: (typeof KEYS)[number]) =>
-    setDigits((d) => {
-      if (key === "del") return d.slice(0, -1);
-      const next = (d + key).replace(/^0+/, "");
-      return next.length > MAX_DIGITS ? d : next;
-    });
+  const [shake, setShake] = useState(0);
+  const press = (key: KeypadKey) => {
+    if (isBlocked(digits, key)) setShake((n) => n + 1);
+    setDigits((d) => applyKey(d, key));
+  };
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -58,26 +55,11 @@ export function QuickForm({
       <input type="hidden" name="categoryId" value={categoryId} />
       <input type="hidden" name="fundedBy" value={account.ownerCode} />
 
-      <section aria-label="Nominal" className="rounded-lg bg-card-lilac p-5 text-center">
-        <p className="text-sm text-ink-muted">Nominal</p>
-        <p aria-live="polite" className="text-4xl font-bold tracking-tight">
-          {formatRupiah(amount)}
-        </p>
+      <section aria-label="Nominal" className="rounded-lg bg-primary-soft px-4 pb-2 pt-5">
+        <p className="mb-1 text-center text-sm text-ink-muted">Nominal</p>
+        <AmountDisplay amount={amount} shake={shake} />
+        <Keypad digits={digits} onKey={press} />
       </section>
-
-      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Keypad nominal">
-        {KEYS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => press(k)}
-            aria-label={k === "del" ? "Hapus angka terakhir" : k}
-            className="flex h-14 items-center justify-center rounded-lg border border-border bg-surface text-xl font-semibold active:bg-surface-2"
-          >
-            {k === "del" ? <Delete aria-hidden size={22} /> : k}
-          </button>
-        ))}
-      </div>
 
       {frequent.length > 0 ? (
         <ChoiceGroup

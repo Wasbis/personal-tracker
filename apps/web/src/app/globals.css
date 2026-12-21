@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
-  Design tokens from docs/04-DESIGN-SYSTEM.md (D-038: referensi E-Wallet, ungu, terang default).
+  Design tokens from docs/04-DESIGN-SYSTEM.md (D-040: referensi E-Wallet, ungu, terang default).
   Use these variables through Tailwind classes (bg-bg, text-ink, ...), never hardcode hex in components.
   Contrast of every text and background pair is checked by src/app/tokens.test.ts.
   The dark block appears twice (explicit dark and "system" with a dark OS); tokens.test.ts keeps them identical.
@@ -283,9 +283,12 @@ body {
   line-height: 1.4;
 }
 
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+/* In the base layer so utilities such as outline-none on inputs (which draw their own focus ring) can override it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

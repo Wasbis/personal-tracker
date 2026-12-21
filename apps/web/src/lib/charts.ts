@@ -1,4 +1,4 @@
-// Pure geometry for the SVG charts (no chart library, D-038). All money values are integer Rupiah.
+// Pure geometry for the SVG charts (no chart library, D-040). All money values are integer Rupiah.
 
 /** Round a maximum up to a "nice" axis end: 1, 2, 2.5, 5 or 10 times a power of ten. Never below 1. */
 export function niceCeil(max: number): number {

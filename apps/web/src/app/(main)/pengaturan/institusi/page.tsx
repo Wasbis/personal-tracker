@@ -22,7 +22,7 @@ export default async function Page() {
 
   return (
     <>
-      <PageHeader title="Permintaan bank dan dompet" subtitle="Yang diajukan pengguna dan belum ada di daftar" />
+      <PageHeader backHref="/pengaturan" title="Permintaan bank dan dompet" subtitle="Yang diajukan pengguna dan belum ada di daftar" />
       {pending.length === 0 ? (
         <EmptyState title="Tidak ada permintaan baru" hint="Permintaan dari pengguna muncul di sini." />
       ) : (

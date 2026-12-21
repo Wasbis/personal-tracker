@@ -19,3 +19,16 @@ export function SkeletonRows({ count = 5 }: { count?: number }) {
     </div>
   );
 }
+
+/** Loading shell for a list page: title, one wide card, then rows. Used by the loading.tsx files. */
+export function PageLoading() {
+  return (
+    <div role="status" aria-live="polite" className="flex flex-col gap-4 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+      <Skeleton className="h-9 w-40" />
+      <Skeleton className="h-14 rounded-md" />
+      <Skeleton className="h-32 rounded-lg" />
+      <SkeletonRows count={4} />
+      <span className="sr-only">Memuat...</span>
+    </div>
+  );
+}

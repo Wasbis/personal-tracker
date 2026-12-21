@@ -1,14 +1,7 @@
 "use client";
 
-import { EmptyState } from "@/components/ui/page-header";
+import { PageError } from "@/components/ui/page-error";
 
 export default function Error({ reset }: { error: Error; reset: () => void }) {
-  return (
-    <div className="flex flex-col gap-3 pt-6">
-      <EmptyState title="Transaksi gagal dimuat" hint="Periksa koneksi, lalu coba lagi." />
-      <button onClick={reset} className="h-12 rounded-full bg-primary font-semibold text-primary-ink">
-        Coba lagi
-      </button>
-    </div>
-  );
+  return <PageError title="Transaksi gagal dimuat" reset={reset} />;
 }

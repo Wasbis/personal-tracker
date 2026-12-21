@@ -34,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (t.reimbursements.some((r) => r.settledAmount > 0)) {
     return (
       <>
-        <PageHeader title="Ubah transaksi" />
+        <PageHeader backHref="/keuangan/transaksi" title="Ubah transaksi" />
         <EmptyState
           title="Tidak bisa diubah"
           hint="Transaksi ini sudah punya pelunasan piutang. Batalkan pelunasannya dulu, lalu ubah."
@@ -81,7 +81,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <>
-      <PageHeader title="Ubah transaksi" subtitle="Saldo dan piutang dihitung ulang setelah disimpan" />
+      <PageHeader backHref="/keuangan/transaksi" title="Ubah transaksi" subtitle="Saldo dan piutang dihitung ulang setelah disimpan" />
       <TransactionForm
         accounts={options}
         expenseCategories={expenseCategories}

@@ -7,6 +7,7 @@ import type { Db } from "@/lib/db/types";
 import { REIMBURSEMENT_LABELS, TRANSACTION_TYPE_LABELS } from "@/lib/ledger/labels";
 import { listTransactions } from "@/lib/ledger/transactions";
 import { formatRupiah } from "@/lib/money";
+import { buttonPrimaryClass, buttonSecondaryClass } from "@/components/ui/form";
 
 export const metadata: Metadata = { title: "Transaksi" };
 
@@ -22,10 +23,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
 
   return (
     <>
-      <PageHeader title="Transaksi" subtitle="Terbaru di atas" />
+      <PageHeader backHref="/keuangan" title="Transaksi" subtitle="Terbaru di atas" />
       <Link
         href="/keuangan/transaksi/baru"
-        className="mb-4 flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-ink"
+        className={`${buttonPrimaryClass} mb-4`}
       >
         Catat transaksi
       </Link>
@@ -64,7 +65,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
       {nextCursor ? (
         <Link
           href={`/keuangan/transaksi?lanjut=${nextCursor}`}
-          className="mt-4 flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold"
+          className={`${buttonSecondaryClass} mt-4`}
         >
           Lihat lebih lama
         </Link>

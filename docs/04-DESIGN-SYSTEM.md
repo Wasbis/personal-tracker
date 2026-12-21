@@ -10,7 +10,7 @@ Status: Draft. Ringkasan untuk AI coding tool ada di [DESIGN.md](../DESIGN.md). 
 | B. Bersih dan serius (aplikasi finansial) | Putih/abu dingin, biru-hijau, minim dekorasi | Netral dingin | Sans geometris | Terasa dingin untuk sisi tempat dan review |
 | C. Playful berwarna | Warna jenuh, ilustrasi, bentuk bulat besar | Cerah multi-warna | Rounded sans | Warna semantik uang bisa bertabrakan dengan dekorasi |
 
-**Default (diganti, D-038): Arah E, "Fintech ungu bersih"**, mengikuti referensi E-Wallet di `design-reference/` (bagian 9). Menggantikan Arah D (neon gelap + kartu pastel, D-015). Arah D, A, B, dan C tetap tercatat sebagai alternatif; karena semua warna adalah token, berpindah arah cukup mengganti nilai token.
+**Default (diganti, D-040): Arah E, "Fintech ungu bersih"**, mengikuti referensi E-Wallet di `design-reference/` (bagian 9). Menggantikan Arah D (neon gelap + kartu pastel, D-015). Arah D, A, B, dan C tetap tercatat sebagai alternatif; karena semua warna adalah token, berpindah arah cukup mengganti nilai token.
 - **Mode terang (default):** latar putih, satu aksen ungu `#6F12F6` untuk tombol utama, tab aktif, dan penanda aktif. Header hero bergradient ungu tua (`#1C0044` ke `#4C00BB`) berisi saldo besar, kartu aksi cepat putih melayang di atasnya, lalu konten di lembar putih bersudut atas 32. Kartu putih bergaris tipis atau bayangan lembut, tombol utama bergradient ungu, bottom sheet putih besar.
 - **Mode gelap (turunan):** latar ungu sangat tua `#0E0023`, permukaan `#1A0A38`, aksen ungu muda `#B48CFF` dengan teks gelap di atasnya. Referensi tidak punya mode gelap, jadi ini turunan kami; bayangan diganti border dan bayangan hitam.
 - Disiplin uang: ungu dan warna pastel adalah dekorasi dan penanda aktif, **tidak pernah** dipakai sebagai makna income/expense. Makna uang hanya lewat token semantik. Status tempat "wishlist" memakai ungu kebiruan `--place-wishlist`; ia selalu disertai ikon dan teks sehingga tidak tertukar dengan ungu merek.
@@ -84,7 +84,7 @@ Nilai sebenarnya ada di `apps/web/src/app/globals.css`; bila beda, file itu mena
 }
 ```
 
-Default adalah mode terang (D-038); Pengaturan menyediakan Terang, Gelap, atau Ikuti sistem. Cookie lama bernilai `dark` tetap dihormati.
+Default adalah mode terang (D-040); Pengaturan menyediakan Terang, Gelap, atau Ikuti sistem. Cookie lama bernilai `dark` tetap dihormati.
 
 ### Tipografi
 
@@ -132,7 +132,7 @@ Input nominal: keypad numerik, menampilkan format ribuan saat mengetik, menyimpa
 
 ## 5. Inventaris komponen
 
-Status: **ada** berarti sudah dibuat di `apps/web/src/components/` (D-038 tahap 3) dan bisa dilihat di katalog dev `/desain` (tidak tersedia di build produksi). **rencana** berarti belum ada.
+Status: **ada** berarti sudah dibuat di `apps/web/src/components/` (D-040 tahap 3) dan bisa dilihat di katalog dev `/desain` (tidak tersedia di build produksi). **rencana** berarti belum ada.
 
 | Komponen | Status | Catatan |
 |---|---|---|
@@ -143,11 +143,11 @@ Status: **ada** berarti sudah dibuat di `apps/web/src/components/` (D-038 tahap 
 | HeroHeader, HeroSheet | ada | Gradient ungu, judul tengah, tombol kembali kaca; sheet putih bersudut atas 32 menimpa hero |
 | PageHeader | ada | Judul polos dengan tombol kembali dan slot aksi opsional |
 | BottomNav | ada | Bar menempel dengan lekukan dan FAB Scan di tengah, tab aktif memakai pil lembut, ikon tebal, dan label tebal |
-| QuickActions, Card, Tile, StatCard | ada | Kartu aksi cepat melayang, kartu dasar (nada pastel opsional), kartu KPI dengan lingkaran dekoratif |
+| QuickActions, Card, Tile, StatCard, LinkRows | ada | Kartu aksi cepat melayang, kartu dasar (nada pastel opsional), kartu KPI dengan lingkaran dekoratif, daftar menu berikon dengan chevron |
 | Segmented | ada | Pil bergeser 300 ms, semantik radio |
 | BottomSheet | ada | Escape dan latar menutup, scroll terkunci, fokus kembali ke pemicu. `InstitutionPicker` menyusul dipindah ke komponen ini |
-| Toast | ada | `ToastProvider` + `useToast`, wilayah live polite, hilang 3 detik. Belum dipasang di layout |
-| EmptyState, ErrorState, Skeleton | ada | Lihat bagian 7 |
+| Toast | ada | `ToastProvider` + `useToast`, wilayah live polite, hilang 3 detik. Terpasang di layout (main) |
+| EmptyState, ErrorState, Skeleton, PageLoading, PageError | ada | Lihat bagian 7. `PageLoading` untuk loading.tsx, `PageError` untuk error.tsx |
 | CountUp | ada | Angka hero menghitung naik (GSAP), nilai akhir tetap terbaca pembaca layar, mati untuk reduced motion |
 | BarChart, LineChart | ada | SVG tanpa library; tiap grup atau titik bisa difokus dan menampilkan jumlah penuh. Geometri di `lib/charts.ts` |
 | Ikon | ada | `lucide-react`, stroke 1,8 (aktif 2,4). Tidak membuat set ikon sendiri |
@@ -204,7 +204,7 @@ Semua pesan dalam Bahasa Indonesia, nada ramah, tanpa menyalahkan pengguna.
 
 ## 9. Referensi visual dari pemilik
 
-### 9a. Basis aktif: E-Wallet (D-038)
+### 9a. Basis aktif: E-Wallet (D-040)
 
 Berkas `design-reference/E-Wallet Mobile App_ Mockup & Spesifikasi/index.html` (mockup interaktif 375x812 beserta panel spesifikasi) adalah basis design system. Pemetaan ke Jejak:
 

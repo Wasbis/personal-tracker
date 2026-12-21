@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormError } from "@/components/ui/form";
+import { FormError, buttonSecondaryClass } from "@/components/ui/form";
 import { setAccountArchivedAction, type FormState } from "../../actions";
 
 const initial: FormState = {};
@@ -16,7 +16,7 @@ export function ArchiveForm({ id, archived }: { id: string; archived: boolean })
       <button
         type="submit"
         disabled={pending}
-        className="h-12 rounded-full border border-border bg-surface-2 font-medium disabled:opacity-60"
+        className={buttonSecondaryClass}
       >
         {archived ? "Aktifkan lagi" : "Arsipkan akun"}
       </button>

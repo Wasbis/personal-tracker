@@ -13,7 +13,7 @@ export default async function Page() {
   const [categories, tags] = await Promise.all([listPlaceCategories(db), listPlaceTags(db)]);
   return (
     <>
-      <PageHeader title="Tambah tempat" subtitle="Simpan tempat yang mau dicoba atau yang sudah pernah dikunjungi" />
+      <PageHeader backHref="/tempat" title="Tambah tempat" subtitle="Simpan tempat yang mau dicoba atau yang sudah pernah dikunjungi" />
       <PlaceForm initial={EMPTY_PLACE} knownCategories={categories} knownTags={tags} />
       <Link href="/tempat" className="mt-4 block py-3 text-center text-sm text-ink-muted">
         Batal

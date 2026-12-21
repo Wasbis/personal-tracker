@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MAX_VISIT_IMAGES } from "@/lib/uploads/limits";
+import { buttonSecondaryClass } from "@/components/ui/form";
 
 const MAX_SIDE = 1600;
 
@@ -44,7 +45,7 @@ export function PhotoField() {
   return (
     <div className="flex flex-col gap-2">
       <span className="text-sm text-ink-muted">Foto (maksimal {MAX_VISIT_IMAGES})</span>
-      <label className="flex h-12 cursor-pointer items-center justify-center rounded-full border border-border bg-surface-2 font-medium has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus">
+      <label className={`${buttonSecondaryClass} cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus`}>
         {previews.length > 0 ? "Ganti foto" : "Tambah foto"}
         <input ref={input} name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={onChange} className="sr-only" />
       </label>

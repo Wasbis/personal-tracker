@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ChoiceGroup, Field, FormError, inputClass, SubmitButton } from "@/components/ui/form";
+import { ChoiceGroup, Field, FormError, SubmitButton, buttonSecondaryClass, inputClass } from "@/components/ui/form";
 import { MoneyInput } from "@/components/ui/money-input";
+import { Segmented } from "@/components/ui/segmented";
 import { formatRupiah, parseRupiah } from "@/lib/money";
 import { createTransactionAction, updateTransactionAction, type FormState } from "../../actions";
 
@@ -126,7 +127,7 @@ export function TransactionForm({
           </p>
         </>
       ) : (
-        <ChoiceGroup name="type" label="Jenis" options={TYPE_OPTIONS} value={type} onChange={setType} />
+        <Segmented name="type" label="Jenis" options={TYPE_OPTIONS} value={type} onChange={setType} />
       )}
 
       {isSplit ? (
@@ -178,7 +179,7 @@ export function TransactionForm({
           <button
             type="button"
             onClick={() => setLines((ls) => [...ls, newLine()])}
-            className="h-12 rounded-full border border-border bg-surface-2 font-semibold"
+            className={buttonSecondaryClass}
           >
             Tambah item
           </button>

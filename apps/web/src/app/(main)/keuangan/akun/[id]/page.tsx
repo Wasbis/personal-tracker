@@ -9,6 +9,7 @@ import { getAccount, recentEntries } from "@/lib/ledger/accounts";
 import { ACCOUNT_TYPE_LABELS, PARTY_LABELS, TRANSACTION_TYPE_LABELS } from "@/lib/ledger/labels";
 import { formatRupiah } from "@/lib/money";
 import { ArchiveForm } from "./archive-form";
+import { buttonPrimaryClass } from "@/components/ui/form";
 
 export const metadata: Metadata = { title: "Detail akun" };
 
@@ -27,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
   return (
     <>
-      <PageHeader title={acc.name} subtitle={`${typeLabel} · ${owner}${acc.archived ? " · Diarsipkan" : ""}`} />
+      <PageHeader backHref="/keuangan" title={acc.name} subtitle={`${typeLabel} · ${owner}${acc.archived ? " · Diarsipkan" : ""}`} />
 
       <section className="mb-4 flex flex-col gap-1 rounded-lg bg-card-sky p-5">
         <p className="text-sm text-ink-muted">Saldo</p>
@@ -38,7 +39,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       {!acc.archived ? (
         <Link
           href={`/keuangan/transfer?dari=${acc.id}`}
-          className="mb-6 flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-ink"
+          className={`${buttonPrimaryClass} mb-6`}
         >
           Transfer dari akun ini
         </Link>

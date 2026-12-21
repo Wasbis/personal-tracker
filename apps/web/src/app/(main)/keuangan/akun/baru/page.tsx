@@ -13,7 +13,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
   const submitted = (await searchParams).diajukan === "1";
   return (
     <>
-      <PageHeader title="Tambah akun" subtitle="Tunai, bank, e-wallet, atau kartu kredit" />
+      <PageHeader backHref="/keuangan" title="Tambah akun" subtitle="Tunai, bank, e-wallet, atau kartu kredit" />
       {submitted ? (
         <p role="status" className="mb-4 rounded-lg border border-border bg-surface p-4 text-sm">
           Permintaan terkirim. Kamu bisa lanjut membuat akun tanpa memilih bank dulu.

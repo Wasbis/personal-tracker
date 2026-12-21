@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EmptyState, PageHeader } from "@/components/ui/page-header";
-import { inputClass } from "@/components/ui/form";
+import { buttonPrimaryClass, buttonSecondaryClass, inputClass } from "@/components/ui/form";
 import { getDb } from "@/lib/db";
 import { PLACE_STATUS } from "@/lib/db/schema";
 import type { Db } from "@/lib/db/types";
@@ -101,10 +101,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
       <PageHeader title="Tempat" subtitle="Wishlist, kunjungan, dan review" />
 
       <div className="mb-4 grid grid-cols-2 gap-3">
-        <Link href="/tempat/baru" className="flex h-12 items-center justify-center rounded-full bg-primary font-semibold text-primary-ink">
+        <Link href="/tempat/baru" className={buttonPrimaryClass}>
           Tambah tempat
         </Link>
-        <Link href="/tempat/kunjungan/baru" className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-semibold">
+        <Link href="/tempat/kunjungan/baru" className={buttonSecondaryClass}>
           Catat kunjungan
         </Link>
       </div>
@@ -201,10 +201,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
             </p>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <Link href="/tempat" className="flex h-12 items-center justify-center rounded-full border border-border bg-surface-2 font-medium">
+            <Link href="/tempat" className={buttonSecondaryClass}>
               Reset
             </Link>
-            <button type="submit" className="h-12 rounded-full bg-primary font-semibold text-primary-ink">
+            <button type="submit" className={buttonPrimaryClass}>
               Terapkan
             </button>
           </div>

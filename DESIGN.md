@@ -2,7 +2,7 @@
 
 Sumber lengkap: [docs/04-DESIGN-SYSTEM.md](docs/04-DESIGN-SYSTEM.md). Bila ada beda, docs/04 menang. Bahasa UI: Indonesia.
 
-Arah visual default: **fintech ungu bersih** (referensi E-Wallet di `design-reference/`, D-038, docs/04 bagian 1 dan 9). Terang adalah mode default, gelap diturunkan dari palet ungu. Bisa diganti lewat token.
+Arah visual default: **fintech ungu bersih** (referensi E-Wallet di `design-reference/`, D-040, docs/04 bagian 1 dan 9). Terang adalah mode default, gelap diturunkan dari palet ungu. Bisa diganti lewat token.
 
 ## Token inti
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Field, FormError, inputClass, SubmitButton } from "@/components/ui/form";
+import { Field, FormError, SubmitButton, buttonSecondaryClass, inputClass } from "@/components/ui/form";
 import { createParameterAction, recalculateReviewsAction, updateParameterAction } from "./actions";
 
 type Parameter = { id: string; name: string; weight: number; active: boolean };
@@ -71,7 +71,7 @@ export function RecalculateForm() {
       className="flex flex-col gap-3"
     >
       <FormError message={state.error} />
-      <button type="submit" disabled={pending} className="h-12 rounded-full border border-border bg-surface-2 font-semibold disabled:opacity-60">
+      <button type="submit" disabled={pending} className={buttonSecondaryClass}>
         {pending ? "Menghitung..." : state.ok ? "Selesai dihitung ulang ✓" : "Hitung ulang review lama"}
       </button>
     </form>
