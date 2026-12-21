@@ -2,14 +2,13 @@
 
 Salin blok ini per sampel, atau cukup centang di kepala dan catat hasilnya di [MANIFEST.md](MANIFEST.md). Sampel baru boleh dipakai bila **semua** poin lolos pada dua pemeriksaan berbeda (misal malam ini dan besok pagi).
 
+Keputusan Abid (21 Des 2026): nomor kartu dan nama lengkap tidak wajib disamarkan, karena data di app ini tidak terhubung ke bank dan tidak sedetail itu. Nomor rekening tetap wajib diganti dummy.
+
 Jangan pernah mengirim gambar asli ke layanan cloud atau memasukkannya ke repo.
 
 ## Data pribadi yang harus tertutup
 
-- [ ] Nomor rekening
-- [ ] Nomor kartu (debit atau kredit), termasuk 4 digit terakhir
-- [ ] Nama lengkap pihak lain (penerima, pengirim, teman). Nama toko tetap dibiarkan
-- [ ] Nama lengkap kamu sendiri
+- [ ] Nomor rekening: diganti **nomor dummy** dengan jumlah digit yang sama dengan aslinya (misal 10 digit tetap 10 digit), bukan sekadar dihitamkan, supaya format yang dibaca OCR tetap realistis
 - [ ] Saldo akun atau saldo e-wallet
 - [ ] Nomor telepon, termasuk yang di profil e-wallet
 - [ ] Alamat email

@@ -183,14 +183,14 @@ Keputusan: `___` (tanggal `___`). Dicatat di [09-DECISIONS.md](09-DECISIONS.md) 
 ## 8. Prosedur anonimisasi sampel
 
 Wajib disamarkan sebelum sampel masuk ke folder dataset atau dibagikan ke mana pun:
-nomor rekening, nomor kartu, nama lengkap pihak lain, saldo, nomor telepon. Juga: alamat email, QR code pembayaran, dan nomor referensi yang dapat ditelusuri (nomor referensi diganti nilai palsu berformat sama bila dipakai untuk uji duplikat).
+nomor rekening (diganti nomor dummy berjumlah digit sama), saldo, nomor telepon. Nomor kartu dan nama lengkap tidak wajib (keputusan Abid, 21 Des 2026). Juga: alamat email, QR code pembayaran, dan nomor referensi yang dapat ditelusuri (nomor referensi diganti nilai palsu berformat sama bila dipakai untuk uji duplikat).
 
 Prosedur:
 1. Simpan gambar asli hanya di perangkat pribadi, di folder terenkripsi, di luar repo.
 2. Salin ke `data/ocr-samples/raw-private/` (gitignore, tidak pernah di-commit atau diunggah).
 3. Samarkan dengan blok solid (bukan blur, karena blur bisa dipulihkan) memakai editor gambar; ekspor ulang tanpa metadata EXIF (hapus GPS).
 4. Ground truth ditulis berdasarkan gambar yang sudah disamarkan, sehingga uji tidak membutuhkan data asli.
-5. Periksa ulang dengan daftar centang: rekening, kartu, nama, saldo, telepon, QR, EXIF.
+5. Periksa ulang dengan daftar centang: rekening dummy, saldo, telepon, QR, EXIF.
 6. Hanya versi anonim di `data/ocr-samples/anon/` yang boleh dipakai untuk uji model, termasuk uji cloud fallback. Gambar asli tidak pernah dikirim ke layanan cloud.
 
 Kebijakan lebih luas di [10-PRIVACY-BACKUP.md](10-PRIVACY-BACKUP.md).

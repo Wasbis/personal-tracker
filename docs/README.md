@@ -17,6 +17,7 @@ Peta dokumen perencanaan. Instruksi untuk AI coding tool ada di [../AGENTS.md](.
 11. [11-WEEKLY-REPORT-TEMPLATE.md](11-WEEKLY-REPORT-TEMPLATE.md)
 12. [12-HEALTH-MODULE.md](12-HEALTH-MODULE.md): modul kesehatan (gym, makan, tidur, kopi, berat), pasca MVP
 13. [13-CHANGELOG.md](13-CHANGELOG.md): log semua perubahan, terbaru di atas
+14. [14-DAFTAR-INSTITUSI.md](14-DAFTAR-INSTITUSI.md): daftar bank, dompet digital, dan paylater (draft)
 
 ## Status
 
