@@ -28,7 +28,7 @@ export default async function PengaturanPage() {
               name="theme"
               value={theme}
               aria-pressed={current === theme}
-              className={`h-11 rounded-full border px-4 text-sm font-medium ${
+              className={`h-12 rounded-full border px-4 text-sm font-medium ${
                 current === theme
                   ? "border-primary bg-primary text-primary-ink"
                   : "border-border bg-surface-2 text-ink"

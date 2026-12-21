@@ -26,7 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
       ) : (
         <TransferForm accounts={options} today={jakartaDate(new Date())} defaultFromId={dari} />
       )}
-      <Link href="/keuangan" className="mt-4 block py-3 text-center text-sm text-ink-muted">
+      <Link href="/keuangan" className="mt-4 flex min-h-12 items-center justify-center py-3 text-center text-sm text-ink-muted">
         Batal
       </Link>
     </>

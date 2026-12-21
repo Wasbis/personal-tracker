@@ -2,7 +2,7 @@
 
 export const ERROR_MESSAGES = {
   INVALID_INPUT: "Data tidak valid. Periksa isian kamu.",
-  INVALID_AMOUNT: "Nominal harus berupa angka lebih dari Rp 0.",
+  INVALID_AMOUNT: "Nominal harus lebih dari Rp 0 dan paling besar Rp 1.000.000.000.000.",
   INVALID_AMOUNT_FORMAT: "Nominal tidak terbaca. Contoh: 87500, 87.500, atau 87rb.",
   INVALID_DATE: "Tanggal tidak valid atau di masa depan.",
   ACCOUNT_NOT_FOUND: "Akun tidak ditemukan.",

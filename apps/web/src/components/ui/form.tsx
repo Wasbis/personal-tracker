@@ -55,7 +55,7 @@ export function ChoiceGroup({
         {options.map((o) => (
           <label
             key={o.value}
-            className="flex min-h-12 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-base has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:font-semibold has-[:checked]:text-primary-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus"
+            className="flex min-h-12 min-w-12 max-w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-4 text-base has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:font-semibold has-[:checked]:text-primary-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus"
           >
             <input
               type="radio"
@@ -66,7 +66,7 @@ export function ChoiceGroup({
               className="sr-only"
             />
             {value === o.value ? <span aria-hidden>✓</span> : null}
-            {o.label}
+            <span className="truncate">{o.label}</span>
           </label>
         ))}
       </div>

@@ -67,6 +67,14 @@ describe("formatMoneyInput", () => {
     expect(parseRupiah(formatMoneyInput("1,5jt"))).toBe(1_500_000);
   });
 
+  it("keeps a typed decimal comma so 1,5jt is not read as 15jt", () => {
+    expect(formatMoneyInput("1,")).toBe("1,");
+    expect(formatMoneyInput("1,5")).toBe("1,5");
+    expect(formatMoneyInput("1,50")).toBe("1,50");
+    expect(formatMoneyInput("1,500")).toBe("1.500");
+    expect(parseRupiah(formatMoneyInput(formatMoneyInput("1,5") + "jt"))).toBe(1_500_000);
+  });
+
   it("output always parses back to the typed number", () => {
     expect(parseRupiah(formatMoneyInput("30000000"))).toBe(30_000_000);
     expect(parseRupiah(formatMoneyInput("1250"))).toBe(1_250);

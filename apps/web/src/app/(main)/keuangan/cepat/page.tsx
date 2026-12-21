@@ -80,10 +80,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
 
       {templateViews.length > 0 ? <TemplateManage templates={templateViews} /> : null}
 
-      <Link href="/keuangan/transaksi/baru" className="mt-4 block py-3 text-center text-sm text-ink-muted">
+      <Link href="/keuangan/transaksi/baru" className="mt-4 flex min-h-12 items-center justify-center py-3 text-center text-sm text-ink-muted">
         Butuh item, pajak, atau pemasukan? Pakai form lengkap
       </Link>
-      <Link href="/keuangan" className="block py-3 text-center text-sm text-ink-muted">
+      <Link href="/keuangan" className="flex min-h-12 items-center justify-center py-3 text-center text-sm text-ink-muted">
         Kembali ke Keuangan
       </Link>
     </>

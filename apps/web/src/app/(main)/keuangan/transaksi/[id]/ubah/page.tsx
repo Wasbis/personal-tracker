@@ -26,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!t || (t.type !== "expense" && t.type !== "income")) notFound();
 
   const back = (
-    <Link href={`/keuangan/transaksi/${t.id}`} className="mt-4 block py-3 text-center text-sm text-ink-muted">
+    <Link href={`/keuangan/transaksi/${t.id}`} className="mt-4 flex min-h-12 items-center justify-center py-3 text-center text-sm text-ink-muted">
       Batal
     </Link>
   );

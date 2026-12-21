@@ -51,7 +51,7 @@
   --surface-2: #eceae6;
   --border: #e0ddd7;
   --ink: #1a1a1a;
-  --ink-muted: #5e5b56;
+  --ink-muted: #47443f;
   --primary: #ee7a14;
   --primary-ink: #1a1a1a;
   --focus: #1d5fa8;
@@ -65,7 +65,7 @@
   --income: #1f7a4d;
   --expense: #b3261e;
   --transfer: #2f6690;
-  --owed-pending: #b26a00;
+  --owed-pending: #8f5400;
   --owed-settled: #5b7f66;
 
   --place-wishlist: #6d5bb5;
@@ -91,7 +91,7 @@
     --surface-2: #eceae6;
     --border: #e0ddd7;
     --ink: #1a1a1a;
-    --ink-muted: #5e5b56;
+    --ink-muted: #47443f;
     --primary: #ee7a14;
     --primary-ink: #1a1a1a;
     --focus: #1d5fa8;
@@ -105,7 +105,7 @@
     --income: #1f7a4d;
     --expense: #b3261e;
     --transfer: #2f6690;
-    --owed-pending: #b26a00;
+    --owed-pending: #8f5400;
     --owed-settled: #5b7f66;
 
     --place-wishlist: #6d5bb5;

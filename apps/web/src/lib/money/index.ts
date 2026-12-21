@@ -11,6 +11,9 @@ function group(n: number): string {
 export function formatMoneyInput(raw: string): string {
   const text = raw.replace(/rp\.?/gi, "");
   if (/[a-z]/i.test(text)) return text;
+  // A comma followed by at most 2 digits is a decimal being typed ("1,5" on the way to "1,5jt"), so keep it.
+  // Dots are never kept: we add them ourselves as thousands separators.
+  if (/^\d[\d.]*,\d{0,2}$/.test(text)) return text;
   const digits = text.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
   return digits === "" ? "" : group(Number(digits.slice(0, 15)));
 }

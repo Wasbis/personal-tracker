@@ -115,7 +115,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </Link>
       ) : null}
       {editable ? <DeleteForm id={t.id} /> : null}
-      <Link href="/keuangan/transaksi" className="mt-4 block py-3 text-center text-sm text-ink-muted">
+      <Link href="/keuangan/transaksi" className="mt-4 flex min-h-12 items-center justify-center py-3 text-center text-sm text-ink-muted">
         Kembali ke daftar
       </Link>
     </>

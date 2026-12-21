@@ -76,7 +76,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </section>
       ) : null}
 
-      <Link href="/keuangan" className="mt-4 block py-3 text-center text-sm text-ink-muted">
+      <Link href="/keuangan" className="mt-4 flex min-h-12 items-center justify-center py-3 text-center text-sm text-ink-muted">
         Kembali ke Keuangan
       </Link>
     </>

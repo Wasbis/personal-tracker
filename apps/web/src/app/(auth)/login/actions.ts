@@ -28,9 +28,12 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   const h = await headers();
   const ip = h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
   const key = `${ip}|${username}`;
+  // Second key without the IP: the forwarded-for header can be forged when the app is reached directly,
+  // so a per-username limit stops guessing even if the IP changes every try. Single user, so lockout is acceptable.
+  const userKey = `user|${username}`;
 
-  const gate = loginLimiter.check(key);
-  if (!gate.allowed) {
+  const gate = [loginLimiter.check(key), loginLimiter.check(userKey)].find((g) => !g.allowed);
+  if (gate && !gate.allowed) {
     const minutes = Math.max(1, Math.ceil(gate.retryAfterMs / 60_000));
     return { error: `Terlalu banyak percobaan. Coba lagi dalam ${minutes} menit.` };
   }
@@ -40,10 +43,12 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
   const ok = found ? await verifyPassword(found.passwordHash, password) : await verifyAgainstDummy(password);
   if (!found || !ok) {
     loginLimiter.recordFailure(key);
+    loginLimiter.recordFailure(userKey);
     return { error: GENERIC_ERROR };
   }
 
   loginLimiter.reset(key);
+  loginLimiter.reset(userKey);
   await purgeExpiredSessions(db);
   const { token, expiresAt } = await createSession(db, found.id);
   (await cookies()).set(SESSION_COOKIE, token, {

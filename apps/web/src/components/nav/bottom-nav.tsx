@@ -65,7 +65,7 @@ export function BottomNav() {
             href={href}
             aria-label={label}
             aria-current={active ? "page" : undefined}
-            className={`flex h-12 items-center justify-center gap-2 rounded-full ${
+            className={`flex h-12 min-w-12 items-center justify-center gap-2 rounded-full ${
               active ? "bg-primary px-4 text-primary-ink" : "w-12 text-ink-muted"
             }`}
           >
