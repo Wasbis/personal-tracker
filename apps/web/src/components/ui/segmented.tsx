@@ -35,7 +35,7 @@ export function Segmented({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.value)}
-            className={`relative z-10 h-10 min-w-12 truncate rounded-sm px-3 text-sm transition-colors duration-300 ${
+            className={`relative z-10 h-12 min-w-12 truncate rounded-sm px-3 text-sm transition-colors duration-300 ${
               active ? "font-bold text-primary-ink" : "font-medium text-ink"
             }`}
           >

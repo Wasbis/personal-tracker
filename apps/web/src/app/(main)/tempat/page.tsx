@@ -196,9 +196,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Sea
               </label>
             </div>
           ) : (
-            <p className="text-xs text-ink-muted">
-              Mau lihat jarak? <Link href="/tempat/asal" className="underline">Tambah titik asal</Link> dulu.
-            </p>
+            <div className="flex flex-col text-xs text-ink-muted">
+              <p>Mau lihat jarak?</p>
+              <Link href="/tempat/asal" className="flex min-h-12 items-center text-sm text-primary underline">
+                Tambah titik asal dulu
+              </Link>
+            </div>
           )}
           <div className="grid grid-cols-2 gap-3">
             <Link href="/tempat" className={buttonSecondaryClass}>

@@ -3,7 +3,7 @@
 //  - an offline fallback page when a navigation fails
 //  - cache-first for immutable static assets
 // An outbox for offline writes comes later (docs/03 section 5).
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `jejak-static-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 

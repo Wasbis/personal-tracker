@@ -5,16 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Offline | Jejak</title>
     <style>
-      :root { color-scheme: dark light; }
+      /* Static page, so it cannot use the CSS variables of the app. Values mirror the tokens in globals.css (D-040). */
+      :root { color-scheme: light dark; }
       body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; text-align: center;
-        font-family: system-ui, sans-serif; background: #0a0a0a; color: #f5f5f5; }
+        font-family: system-ui, sans-serif; background: #ffffff; color: #0e0023; }
       h1 { font-size: 28px; margin: 0 0 8px; }
-      p { color: #9c9c9c; margin: 0 0 24px; }
-      button { height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: #c8f31d; color: #0a0a0a;
+      p { color: #6a6673; margin: 0 0 24px; }
+      button { height: 56px; padding: 0 32px; border: 0; border-radius: 18px; background: #6f12f6; color: #ffffff;
         font-size: 16px; font-weight: 600; }
-      @media (prefers-color-scheme: light) {
-        body { background: #f3f2ef; color: #1a1a1a; } p { color: #5e5b56; }
-        button { background: #ee7a14; color: #1a1a1a; }
+      @media (prefers-color-scheme: dark) {
+        body { background: #0e0023; color: #f4f0ff; } p { color: #b3a9c9; }
+        button { background: #b48cff; color: #0e0023; }
       }
     </style>
   </head>
