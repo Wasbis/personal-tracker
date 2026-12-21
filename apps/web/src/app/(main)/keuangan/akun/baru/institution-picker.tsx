@@ -120,7 +120,7 @@ export function InstitutionPicker({
                 </section>
               ))}
 
-              {groups.length === 0 ? <p className="px-3 py-6 text-center text-sm text-ink-muted">Tidak ada yang cocok dengan dengan "{query}".ldquo;{query}dengan "{query}".rdquo;.</p> : null}
+              {groups.length === 0 ? <p className="px-3 py-6 text-center text-sm text-ink-muted">Tidak ada yang cocok dengan {`"${query}"`}.</p> : null}
 
               <Link href="/keuangan/akun/baru/ajukan" className="mt-2 flex min-h-12 items-center justify-center text-sm text-primary underline">
                 Belum ada di daftar? Ajukan untuk ditambahkan
