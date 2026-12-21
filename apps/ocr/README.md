@@ -2,9 +2,9 @@
 
 Layanan baca gambar untuk scan struk dan screenshot (docs/06). Hanya membaca: menerima gambar, mengembalikan JSON sesuai skema. Validasi, deteksi duplikat, dan keputusan lain ada di aplikasi web. Tanpa database, tanpa menyimpan gambar, tanpa mencatat isi gambar atau teks ke log.
 
-Status: kerangka (W3-03 awal). Engine OCR dan parser aturan belum diisi:
+Status: kerangka dan parser aturan (W3-03 awal, W3-04). Engine OCR belum diisi:
 - `app/engines/paddle.py` dan `tesseract.py` dilengkapi di W3-02 setelah model dipilih.
-- `app/parser.py` diisi di W3-04. Sekarang mengembalikan hasil kosong dengan peringatan.
+- `app/parser.py` (dengan `rupiah.py` dan `dates.py`) sudah mengisi merchant, tanggal, total, pajak, service, diskon, subtotal, metode bayar, referensi, pihak lawan, arah, dan item struk sederhana. Ditulis berdasarkan format umum dan diuji dengan teks contoh buatan, **belum diukur pada sampel asli**.
 
 ## Menjalankan
 
