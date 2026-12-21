@@ -12,6 +12,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .engines import EngineNotInstalled, OcrEngine, load_engine
 from .parser import parse_lines
+from .phash import dhash
 from .preprocess import BadImage, prepare
 from .schema import ScanResult
 
@@ -60,12 +61,14 @@ def create_app(engine: OcrEngine | None = None, token: str | None = None) -> Fas
         async with gate:
             try:
                 prepared = await run_in_threadpool(prepare, data)
+                phash = await run_in_threadpool(dhash, prepared)
                 lines = await asyncio.wait_for(run_in_threadpool(eng.read, prepared), TIMEOUT_SECONDS)
             except BadImage:
                 raise HTTPException(422, detail="unreadable_image") from None
             except TimeoutError:
                 raise HTTPException(504, detail="timeout") from None
         result = parse_lines(lines)
+        response.headers["X-Image-Phash"] = phash
         response.headers["X-Elapsed-Ms"] = str(int((time.perf_counter() - started) * 1000))
         return result
 

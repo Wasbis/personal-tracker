@@ -47,7 +47,7 @@ Skrip di `eval/` menilai engine terhadap ground truth di `data/ocr-samples/` mem
 | Method | Path | Isi |
 |---|---|---|
 | GET | `/health` | `{"status":"ok","engine_ready":bool}` |
-| POST | `/scan` | multipart `image` (JPEG, PNG, WebP, maks 10 MB). Balasan: `ScanResult`. Header `X-Elapsed-Ms` |
+| POST | `/scan` | multipart `image` (JPEG, PNG, WebP, maks 10 MB). Balasan: `ScanResult`. Header `X-Elapsed-Ms` dan `X-Image-Phash` (dHash 64 bit, 16 digit hex, untuk deteksi gambar serupa di web) |
 
 Kode galat: 401 token salah, 413 terlalu besar, 415 tipe tidak didukung, 422 gambar tidak terbaca, 503 engine belum diatur, 504 lewat 60 detik.
 
